@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Perfiles - Navegador de Pruebas Locales</title>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/profile-manager.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            background: #1e1e1e;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 10001;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .notification.success {
+            background: #4caf50;
+        }
+        
+        .notification.error {
+            background: #f44336;
+        }
+        
+        .notification.warning {
+            background: #ff9800;
+        }
+        
+        .notification.info {
+            background: #2196f3;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .template-card {
+            background: #3c3c3c;
+            border: 1px solid #5a5a5a;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .template-card:hover {
+            border-color: #007acc;
+            background: #404040;
+        }
+        
+        .template-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 122, 204, 0.1);
+            border-radius: 6px;
+        }
+        
+        .template-info h4 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            color: #d4d4d4;
+        }
+        
+        .template-info p {
+            margin: 0 0 6px 0;
+            font-size: 14px;
+            color: #b3b3b3;
+        }
+        
+        .template-type {
+            font-size: 12px;
+            color: #007acc;
+            font-weight: 500;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .stat-title {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .stats-section {
+            margin: 30px 0;
+        }
+        
+        .stats-section h4 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+        }
+        
+        .stats-chart {
+            background: #3c3c3c;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .stat-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .stat-label {
+            min-width: 120px;
+            font-size: 14px;
+        }
+        
+        .stat-progress {
+            flex: 1;
+            height: 8px;
+            background: #2d2d30;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #007acc, #4fc3f7);
+            transition: width 0.3s ease;
+        }
+        
+        .stat-value {
+            min-width: 30px;
+            text-align: right;
+            font-weight: 500;
+            color: #4fc3f7;
+        }
+        
+        .highlight-profile {
+            background: #007acc;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="profile-manager-container"></div>
+
+    <!-- Scripts -->
+    <script type="module" src="components/profile-manager.js"></script>
+    <script type="module">
+        // Importar funciones de Tauri
+        import { invoke } from '@tauri-apps/api/core';
+        
+        // Variables globales
+        let profileManager = null;
+        
+        // Sistema de notificaciones simple
+        window.notificationManager = {
+            show: function(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                // Auto-remove después de 5 segundos
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 5000);
+                
+                // Permitir cerrar haciendo clic
+                notification.addEventListener('click', () => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                });
+            }
+        };
+        
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // Inicializar gestor de perfiles
+                profileManager = new ProfileManager('profile-manager-container', {
+                    showGroups: true,
+                    allowEdit: true,
+                    allowDelete: true,
+                    showStats: true
+                });
+                
+                // Exponer globalmente
+                window.profileManager = profileManager;
+                
+                console.log('Gestor de Perfiles inicializado correctamente');
+                window.notificationManager.show('Gestor de Perfiles listo para usar', 'success');
+                
+            } catch (error) {
+                console.error('Error inicializando gestor de perfiles:', error);
+                window.notificationManager.show('Error inicializando gestor de perfiles', 'error');
+            }
+        });
+        
+        // Funciones de utilidad para los modales
+        window.closeProfileModal = function() {
+            if (window.profileManager) {
+                window.profileManager.closeProfileModal();
+            }
+        };
+        
+        window.closeGroupModal = function() {
+            if (window.profileManager) {
+                window.profileManager.closeGroupModal();
+            }
+        };
+        
+        // Manejar clics fuera de los dropdowns
+        document.addEventListener('click', function(e) {
+            const dropdowns = document.querySelectorAll('.dropdown-menu');
+            dropdowns.forEach(dropdown => {
+                if (!dropdown.closest('.dropdown').contains(e.target)) {
+                    dropdown.classList.remove('show');
+                }
+            });
+        });
+        
+        // Atajos de teclado
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+N - Nuevo perfil
+            if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                if (window.profileManager) {
+                    window.profileManager.showProfileModal();
+                }
+            }
+            
+            // Ctrl+G - Nuevo grupo
+            if (e.ctrlKey && e.key === 'g') {
+                e.preventDefault();
+                if (window.profileManager) {
+                    window.profileManager.showGroupModal();
+                }
+            }
+            
+            // Escape - Cerrar modales
+            if (e.key === 'Escape') {
+                const modals = document.querySelectorAll('.modal:not(.hidden)');
+                modals.forEach(modal => {
+                    modal.classList.add('hidden');
+                });
+            }
+            
+            // Ctrl+F - Enfocar búsqueda
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                const searchInput = document.getElementById('profile-search');
+                if (searchInput) {
+                    searchInput.focus();
+                }
+            }
+        });
+        
+        // Funciones adicionales para el gestor de perfiles
+        window.ProfileManagerUtils = {
+            // Función para probar conexión desde el modal
+            async testConnection() {
+                if (!window.profileManager) return;
+                
+                const formData = window.profileManager.getProfileFormData();
+                if (!formData) return;
+                
+                const testBtn = document.getElementById('test-profile-btn');
+                if (!testBtn) return;
+                
+                const originalText = testBtn.innerHTML;
+                
+                try {
+                    testBtn.innerHTML = '<span class="icon">⏳</span> Probando...';
+                    testBtn.disabled = true;
+                    
+                    const result = await invoke('test_database_connection', {
+                        dbType: formData.db_type,
+                        connectionParams: formData.connection_params
+                    });
+                    
+                    if (result) {
+                        window.notificationManager.show('✅ Conexión exitosa', 'success');
+                    } else {
+                        window.notificationManager.show('❌ Error en la conexión', 'error');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error probando conexión:', error);
+                    window.notificationManager.show(`Error: ${error}`, 'error');
+                } finally {
+                    testBtn.innerHTML = originalText;
+                    testBtn.disabled = false;
+                }
+            },
+            
+            // Función para usar plantilla
+            useTemplate(templateData) {
+                if (!window.profileManager) return;
+                
+                window.profileManager.showProfileModal();
+                
+                // Llenar formulario con datos de la plantilla
+                setTimeout(() => {
+                    document.getElementById('profile-name').value = templateData.name;
+                    document.getElementById('profile-db-type').value = templateData.db_type;
+                    document.getElementById('profile-description').value = templateData.description || '';
+                    
+                    // Actualizar campos de conexión
+                    window.profileManager.updateConnectionFields(templateData.db_type);
+                    
+                    // Llenar campos específicos
+                    setTimeout(() => {
+                        if (templateData.db_type === 'SQLite') {
+                            document.getElementById('profile-database').value = templateData.connection_params.database;
+                        } else {
+                            document.getElementById('profile-host').value = templateData.connection_params.host;
+                            document.getElementById('profile-port').value = templateData.connection_params.port;
+                            document.getElementById('profile-database').value = templateData.connection_params.database;
+                            if (document.getElementById('profile-username')) {
+                                document.getElementById('profile-username').value = templateData.connection_params.username || '';
+                            }
+                        }
+                    }, 100);
+                }, 100);
+            }
+        };
+        
+        // Configurar botón de prueba de conexión
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const testBtn = document.getElementById('test-profile-btn');
+                if (testBtn) {
+                    testBtn.addEventListener('click', window.ProfileManagerUtils.testConnection);
+                }
+            }, 1000);
+        });
+        
+        // Función para volver al navegador principal
+        window.goBack = function() {
+            window.history.back();
+        };
+        
+        // Exponer funciones globalmente
+        window.showNotification = window.notificationManager.show;
+    </script>
+</body>
+</html>

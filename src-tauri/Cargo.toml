@@ -1,0 +1,174 @@
+[package]
+name = "local-test-browser"
+version = "1.0.0"
+description = "Navegador de Pruebas Locales - Multi-Database Browser Completo y Funcional"
+authors = ["Local Test Browser Team <team@local-test-browser.com>"]
+license = "MPL-2.0"
+repository = "https://github.com/local-test-browser/local-test-browser"
+homepage = "https://local-test-browser.com"
+documentation = "https://docs.local-test-browser.com"
+readme = "../README.md"
+edition = "2021"
+rust-version = "1.77.2"
+keywords = ["browser", "database", "local", "security", "development", "tauri"]
+categories = ["development-tools", "database", "web-programming", "gui"]
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.4.0", features = [] }
+
+[dependencies]
+# Core Tauri dependencies
+tauri = { version = "2.8.0", features = ["protocol-asset"] }
+tauri-plugin-log = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-shell = "2"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Async runtime
+tokio = { version = "1.0", features = ["full"] }
+async-trait = "0.1"
+url = "2.4"
+regex = "1.10"
+reqwest = { version = "0.11", features = ["json"] }
+thiserror = "1.0"
+
+# Logging
+log = "0.4"
+env_logger = "0.10"
+
+# Utilities
+uuid = { version = "1.0", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+anyhow = "1.0"
+
+# SQL Databases
+rusqlite = { version = "0.29", features = ["bundled", "chrono", "serde_json", "backup", "blob"] }
+tokio-postgres = { version = "0.7", features = ["with-chrono-0_4", "with-uuid-1", "with-serde_json-1"] }
+mysql_async = { version = "0.32", features = ["default"] }
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "sqlite", "postgres", "mysql", "chrono", "uuid", "json"], optional = true }
+
+# NoSQL Databases
+mongodb = { version = "2.6", optional = true }
+redis = { version = "0.23", features = ["tokio-comp", "connection-manager"], optional = true }
+
+# Database Connection Pooling
+r2d2 = { version = "0.8", optional = true }
+r2d2_sqlite = { version = "0.22", optional = true }
+deadpool-postgres = { version = "0.10", optional = true }
+deadpool-redis = { version = "0.13", optional = true }
+
+# Database Migrations
+refinery = { version = "0.8", features = ["rusqlite"], optional = true }
+
+# Configuration
+config = "0.13"
+dirs = "5.0"
+toml = "0.8"
+
+# Security
+ring = { version = "0.16", optional = true }
+base64 = { version = "0.21", optional = true }
+sha2 = { version = "0.10", optional = true }
+aes-gcm = { version = "0.10", optional = true }
+
+# Network and HTTP
+hyper = { version = "0.14", features = ["full"] }
+tower = "0.4"
+tower-http = { version = "0.4", features = ["cors", "trace"] }
+
+# Performance and Monitoring
+metrics = { version = "0.21", optional = true }
+tracing = { version = "0.1", optional = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
+
+# File System and I/O
+walkdir = "2.3"
+notify = "6.0"
+tempfile = "3.8"
+
+# Compression
+flate2 = "1.0"
+tar = "0.4"
+
+# Testing (dev dependencies)
+[dev-dependencies]
+tokio-test = "0.4"
+criterion = { version = "0.5", features = ["html_reports"] }
+proptest = "1.0"
+mockall = "0.11"
+serial_test = "3.0"
+
+# Features para bases de datos y funcionalidades
+[features]
+default = ["sqlite", "postgresql", "mysql", "security", "logging", "testing"]
+
+# Database features
+sqlite = ["dep:r2d2", "dep:r2d2_sqlite"]
+postgresql = ["dep:deadpool-postgres", "dep:sqlx"]
+mysql = ["dep:sqlx"]
+mongodb = ["dep:mongodb"]
+redis = ["dep:redis", "dep:deadpool-redis"]
+sqlserver = ["dep:sqlx"]
+oracle = []
+cassandra = []
+
+# Functionality features
+security = ["dep:ring", "dep:base64", "dep:sha2", "dep:aes-gcm"]
+logging = ["dep:tracing", "dep:tracing-subscriber"]
+testing = []
+migrations = ["dep:refinery"]
+performance = ["dep:metrics"]
+full = ["sqlite", "postgresql", "mysql", "mongodb", "redis", "security", "logging", "testing", "migrations", "performance"]
+
+# Perfiles de compilación optimizados
+[profile.dev]
+incremental = true
+debug = true
+opt-level = 0
+overflow-checks = true
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+strip = true
+opt-level = 3
+debug = false
+overflow-checks = false
+
+[profile.test]
+opt-level = 1
+debug = true
+
+[profile.bench]
+opt-level = 3
+debug = false
+lto = true
+
+# Configuración de workspace
+# [workspace]
+# members = [".", "tests"]
+# resolver = "2"
+
+# Metadatos adicionales
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+# [[bench]]
+# name = "database_performance"
+# harness = false
+
+# [[bench]]
+# name = "security_validation"
+# harness = false

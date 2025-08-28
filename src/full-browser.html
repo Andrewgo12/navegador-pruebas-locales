@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navegador de Pruebas Locales - Navegador Completo</title>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/browser.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/icons.css">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* Estilos específicos para el navegador completo */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: var(--bg-primary);
+        }
+        
+        .browser-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* Iconos personalizados */
+        .icon-arrow-left::before { content: "←"; }
+        .icon-arrow-right::before { content: "→"; }
+        .icon-refresh::before { content: "↻"; }
+        .icon-home::before { content: "🏠"; }
+        .icon-shield::before { content: "🛡️"; }
+        .icon-bookmark::before { content: "⭐"; }
+        .icon-download::before { content: "📥"; }
+        .icon-puzzle::before { content: "🧩"; }
+        .icon-code::before { content: "💻"; }
+        .icon-settings::before { content: "⚙️"; }
+        .icon-plus::before { content: "+"; }
+        .icon-x::before { content: "×"; }
+        .icon-globe::before { content: "🌐"; }
+        .icon-star::before { content: "⭐"; }
+        .icon-edit::before { content: "✏️"; }
+        .icon-trash::before { content: "🗑️"; }
+        .icon-external-link::before { content: "↗️"; }
+        .icon-react::before { content: "⚛️"; }
+        .icon-server::before { content: "🖥️"; }
+        .icon-flask::before { content: "🧪"; }
+        .icon-volume-off::before { content: "🔇"; }
+    </style>
+</head>
+<body>
+    <div id="browser-panel">
+        <!-- El contenido se genera dinámicamente por browser-panel.js -->
+    </div>
+
+    <!-- Scripts -->
+    <script src="scripts/tauri-api.js"></script>
+    <script src="scripts/utils.js"></script>
+    <script src="components/browser-panel.js"></script>
+    
+    <script>
+        // Configuración global del navegador
+        window.BROWSER_CONFIG = {
+            maxTabs: 20,
+            maxHistoryEntries: 10000,
+            maxCacheSizeMB: 200,
+            maxConcurrentDownloads: 3,
+            enableExtensions: true,
+            enableDevTools: true,
+            defaultZoomLevel: 1.0,
+            userAgent: 'Mozilla/5.0 (LocalTestBrowser/1.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            allowedProtocols: ['http://localhost', 'https://localhost', 'http://127.0.0.1', 'https://127.0.0.1', 'file://'],
+            defaultUrls: {
+                home: 'http://localhost:3000',
+                newTab: 'about:blank'
+            }
+        };
+
+        // API extendida para el navegador
+        window.TauriAPI = {
+            // Pestañas
+            createBrowserTab: async (url, title) => {
+                return await window.__TAURI__.core.invoke('create_browser_tab', { url, title });
+            },
+            
+            closeBrowserTab: async (tabId) => {
+                return await window.__TAURI__.core.invoke('close_browser_tab', { tabId });
+            },
+            
+            navigateBrowserTab: async (tabId, url, title) => {
+                return await window.__TAURI__.core.invoke('navigate_browser_tab', { tabId, url, title });
+            },
+            
+            setActiveBrowserTab: async (tabId) => {
+                return await window.__TAURI__.core.invoke('set_active_browser_tab', { tabId });
+            },
+            
+            getAllBrowserTabs: async () => {
+                return await window.__TAURI__.core.invoke('get_all_browser_tabs');
+            },
+            
+            getActiveBrowserTab: async () => {
+                return await window.__TAURI__.core.invoke('get_active_browser_tab');
+            },
+
+            // Marcadores
+            addBookmark: async (title, url, tags, folderId) => {
+                return await window.__TAURI__.core.invoke('add_bookmark', { title, url, tags, folderId });
+            },
+            
+            removeBookmark: async (id) => {
+                return await window.__TAURI__.core.invoke('remove_bookmark', { id });
+            },
+            
+            searchBookmarks: async (query, limit) => {
+                return await window.__TAURI__.core.invoke('search_bookmarks', { query, limit });
+            },
+            
+            getFavoriteBookmarks: async () => {
+                return await window.__TAURI__.core.invoke('get_favorite_bookmarks');
+            },
+            
+            toggleBookmarkFavorite: async (id) => {
+                return await window.__TAURI__.core.invoke('toggle_bookmark_favorite', { id });
+            },
+
+            // Historial
+            searchHistory: async (query, limit, dateFrom, dateTo) => {
+                return await window.__TAURI__.core.invoke('search_history', { query, limit, dateFrom, dateTo });
+            },
+            
+            getRecentHistory: async (limit) => {
+                return await window.__TAURI__.core.invoke('get_recent_history', { limit });
+            },
+            
+            getHistoryStats: async () => {
+                return await window.__TAURI__.core.invoke('get_history_stats');
+            },
+            
+            clearHistory: async (dateFrom, dateTo) => {
+                return await window.__TAURI__.core.invoke('clear_history', { dateFrom, dateTo });
+            },
+
+            // Descargas
+            startDownload: async (url, filename, referrer) => {
+                return await window.__TAURI__.core.invoke('start_download', { url, filename, referrer });
+            },
+            
+            pauseDownload: async (id) => {
+                return await window.__TAURI__.core.invoke('pause_download', { id });
+            },
+            
+            cancelDownload: async (id) => {
+                return await window.__TAURI__.core.invoke('cancel_download', { id });
+            },
+            
+            getDownloadProgress: async (id) => {
+                return await window.__TAURI__.core.invoke('get_download_progress', { id });
+            },
+            
+            getAllDownloads: async () => {
+                return await window.__TAURI__.core.invoke('get_all_downloads');
+            },
+
+            // Almacenamiento
+            setCookie: async (domain, cookie) => {
+                return await window.__TAURI__.core.invoke('set_cookie', { domain, cookie });
+            },
+            
+            getCookiesForDomain: async (domain) => {
+                return await window.__TAURI__.core.invoke('get_cookies_for_domain', { domain });
+            },
+            
+            setLocalStorage: async (domain, key, value) => {
+                return await window.__TAURI__.core.invoke('set_local_storage', { domain, key, value });
+            },
+            
+            getLocalStorage: async (domain, key) => {
+                return await window.__TAURI__.core.invoke('get_local_storage', { domain, key });
+            },
+            
+            getStorageStats: async () => {
+                return await window.__TAURI__.core.invoke('get_storage_stats');
+            },
+
+            // DevTools
+            addConsoleMessage: async (tabId, level, message, source, line, column) => {
+                return await window.__TAURI__.core.invoke('add_console_message', { tabId, level, message, source, line, column });
+            },
+            
+            getConsoleMessages: async (tabId, levelFilter) => {
+                return await window.__TAURI__.core.invoke('get_console_messages', { tabId, levelFilter });
+            },
+            
+            clearConsole: async (tabId) => {
+                return await window.__TAURI__.core.invoke('clear_console', { tabId });
+            },
+            
+            logNetworkRequest: async (tabId, url, method, requestHeaders) => {
+                return await window.__TAURI__.core.invoke('log_network_request', { tabId, url, method, requestHeaders });
+            },
+            
+            getNetworkRequests: async (tabId) => {
+                return await window.__TAURI__.core.invoke('get_network_requests', { tabId });
+            },
+            
+            recordPerformanceMetric: async (tabId, name, value, unit, url) => {
+                return await window.__TAURI__.core.invoke('record_performance_metric', { tabId, name, value, unit, url });
+            },
+            
+            getPerformanceMetrics: async (tabId) => {
+                return await window.__TAURI__.core.invoke('get_performance_metrics', { tabId });
+            },
+
+            // Extensiones
+            installExtension: async (extensionPath) => {
+                return await window.__TAURI__.core.invoke('install_extension', { extensionPath });
+            },
+            
+            enableExtension: async (id) => {
+                return await window.__TAURI__.core.invoke('enable_extension', { id });
+            },
+            
+            disableExtension: async (id) => {
+                return await window.__TAURI__.core.invoke('disable_extension', { id });
+            },
+            
+            getExtensionStats: async () => {
+                return await window.__TAURI__.core.invoke('get_extension_stats');
+            },
+
+            // General
+            getBrowserStats: async () => {
+                return await window.__TAURI__.core.invoke('get_browser_stats');
+            },
+            
+            createBrowserSession: async (profileId) => {
+                return await window.__TAURI__.core.invoke('create_browser_session', { profileId });
+            },
+            
+            setTabZoom: async (tabId, zoomLevel) => {
+                return await window.__TAURI__.core.invoke('set_tab_zoom', { tabId, zoomLevel });
+            },
+            
+            toggleTabMute: async (tabId) => {
+                return await window.__TAURI__.core.invoke('toggle_tab_mute', { tabId });
+            },
+
+            // Validación
+            validateLocalUrl: async (url) => {
+                return await window.__TAURI__.core.invoke('validate_navigation_url', { url });
+            }
+        };
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 Iniciando Navegador de Pruebas Locales - Versión Completa');
+            
+            try {
+                // Crear sesión del navegador
+                await TauriAPI.createBrowserSession('default');
+                
+                // Inicializar panel del navegador
+                window.browserPanel = new BrowserPanel();
+                
+                console.log('✅ Navegador completo inicializado');
+            } catch (error) {
+                console.error('❌ Error inicializando navegador:', error);
+            }
+        });
+
+        // Manejo de errores globales
+        window.addEventListener('error', (event) => {
+            console.error('Error global:', event.error);
+            if (window.browserPanel && window.browserPanel.activeTabId) {
+                TauriAPI.addConsoleMessage(
+                    window.browserPanel.activeTabId,
+                    'error',
+                    event.error.message,
+                    event.filename || 'unknown',
+                    event.lineno,
+                    event.colno
+                );
+            }
+        });
+
+        // Manejo de promesas rechazadas
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('Promise rechazada:', event.reason);
+            if (window.browserPanel && window.browserPanel.activeTabId) {
+                TauriAPI.addConsoleMessage(
+                    window.browserPanel.activeTabId,
+                    'error',
+                    `Unhandled Promise Rejection: ${event.reason}`,
+                    'promise',
+                    null,
+                    null
+                );
+            }
+        });
+
+        // Interceptar console.log para DevTools
+        const originalConsole = {
+            log: console.log,
+            info: console.info,
+            warn: console.warn,
+            error: console.error,
+            debug: console.debug
+        };
+
+        ['log', 'info', 'warn', 'error', 'debug'].forEach(level => {
+            console[level] = function(...args) {
+                originalConsole[level].apply(console, args);
+                
+                if (window.browserPanel && window.browserPanel.activeTabId) {
+                    const message = args.map(arg => 
+                        typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+                    ).join(' ');
+                    
+                    TauriAPI.addConsoleMessage(
+                        window.browserPanel.activeTabId,
+                        level,
+                        message,
+                        'console',
+                        null,
+                        null
+                    );
+                }
+            };
+        });
+
+        // Interceptar fetch para Network panel
+        const originalFetch = window.fetch;
+        window.fetch = async function(url, options = {}) {
+            const startTime = Date.now();
+            
+            if (window.browserPanel && window.browserPanel.activeTabId) {
+                const requestId = await TauriAPI.logNetworkRequest(
+                    window.browserPanel.activeTabId,
+                    url,
+                    options.method || 'GET',
+                    options.headers || {}
+                );
+            }
+            
+            try {
+                const response = await originalFetch(url, options);
+                const endTime = Date.now();
+                
+                // Log performance metric
+                if (window.browserPanel && window.browserPanel.activeTabId) {
+                    await TauriAPI.recordPerformanceMetric(
+                        window.browserPanel.activeTabId,
+                        'fetch_duration',
+                        endTime - startTime,
+                        'ms',
+                        url
+                    );
+                }
+                
+                return response;
+            } catch (error) {
+                // Log error
+                if (window.browserPanel && window.browserPanel.activeTabId) {
+                    await TauriAPI.addConsoleMessage(
+                        window.browserPanel.activeTabId,
+                        'error',
+                        `Fetch error: ${error.message}`,
+                        'network',
+                        null,
+                        null
+                    );
+                }
+                throw error;
+            }
+        };
+
+        // Performance monitoring
+        window.addEventListener('load', () => {
+            if (window.browserPanel && window.browserPanel.activeTabId) {
+                // Registrar métricas de rendimiento
+                const navigation = performance.getEntriesByType('navigation')[0];
+                if (navigation) {
+                    TauriAPI.recordPerformanceMetric(
+                        window.browserPanel.activeTabId,
+                        'page_load_time',
+                        navigation.loadEventEnd - navigation.loadEventStart,
+                        'ms',
+                        window.location.href
+                    );
+                    
+                    TauriAPI.recordPerformanceMetric(
+                        window.browserPanel.activeTabId,
+                        'dom_content_loaded',
+                        navigation.domContentLoadedEventEnd - navigation.domContentLoadedEventStart,
+                        'ms',
+                        window.location.href
+                    );
+                }
+            }
+        });
+    </script>
+</body>
+</html>

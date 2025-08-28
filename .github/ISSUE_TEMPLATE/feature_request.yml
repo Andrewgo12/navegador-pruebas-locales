@@ -1,0 +1,151 @@
+name: ✨ Feature Request
+description: Sugerir una nueva funcionalidad para el Navegador de Pruebas Locales
+title: "[FEATURE] "
+labels: ["enhancement", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por sugerir una nueva funcionalidad. Tu feedback nos ayuda a mejorar el navegador.
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Verificaciones previas
+      description: Por favor confirma que has realizado estas verificaciones
+      options:
+        - label: He buscado en issues existentes y no encontré una sugerencia similar
+          required: true
+        - label: He revisado la documentación y roadmap del proyecto
+          required: true
+        - label: Esta funcionalidad está relacionada con el propósito del navegador (desarrollo local)
+          required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Categoría de la funcionalidad
+      description: ¿A qué área del navegador se refiere tu sugerencia?
+      options:
+        - Navegación y pestañas
+        - Herramientas de desarrollo
+        - Editor de código
+        - Administrador de bases de datos
+        - Sistema de archivos
+        - Seguridad
+        - Interfaz de usuario
+        - Rendimiento
+        - Configuración
+        - Integración con herramientas externas
+        - Otra (especificar en descripción)
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué problema resuelve esta funcionalidad?
+      description: Describe el problema o necesidad que esta funcionalidad abordaría
+      placeholder: "Actualmente es difícil/imposible hacer X porque..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solución propuesta
+      description: Describe detalladamente la funcionalidad que te gustaría ver
+      placeholder: "Me gustaría que el navegador pudiera..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+      description: ¿Has considerado otras formas de resolver este problema?
+      placeholder: "También consideré..."
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridad
+      description: ¿Qué tan importante es esta funcionalidad para ti?
+      options:
+        - Crítica (no puedo usar el navegador sin esto)
+        - Alta (mejoraría significativamente mi flujo de trabajo)
+        - Media (sería una mejora útil)
+        - Baja (sería bueno tenerlo)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: complexity
+    attributes:
+      label: Complejidad estimada
+      description: ¿Qué tan compleja crees que sería implementar esta funcionalidad?
+      options:
+        - Simple (cambio menor en UI o configuración)
+        - Moderada (nueva funcionalidad pequeña)
+        - Compleja (funcionalidad mayor que requiere cambios significativos)
+        - Muy compleja (cambios arquitecturales importantes)
+        - No estoy seguro
+
+  - type: textarea
+    id: use_cases
+    attributes:
+      label: Casos de uso
+      description: Describe escenarios específicos donde usarías esta funcionalidad
+      placeholder: |
+        1. Cuando estoy desarrollando una aplicación web...
+        2. Al trabajar con bases de datos...
+        3. Durante la depuración...
+
+  - type: textarea
+    id: mockups
+    attributes:
+      label: Mockups o ejemplos visuales
+      description: |
+        Si tienes mockups, wireframes o ejemplos visuales, adjúntalos aquí.
+        También puedes referenciar implementaciones similares en otras herramientas.
+
+  - type: checkboxes
+    id: implementation
+    attributes:
+      label: Consideraciones de implementación
+      description: Marca las opciones que consideres relevantes
+      options:
+        - label: Esta funcionalidad debería ser opcional/configurable
+        - label: Debería funcionar offline
+        - label: Requiere integración con APIs externas
+        - label: Necesita almacenamiento de datos
+        - label: Debe ser compatible con todos los sistemas operativos
+        - label: Requiere permisos especiales del sistema
+        - label: Debe mantener la seguridad (solo localhost)
+
+  - type: textarea
+    id: technical_details
+    attributes:
+      label: Detalles técnicos (opcional)
+      description: |
+        Si tienes conocimientos técnicos, puedes sugerir cómo implementar esta funcionalidad
+      placeholder: "Podría implementarse usando..."
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribución
+      options:
+        - label: Estaría dispuesto/a a ayudar con el diseño de esta funcionalidad
+        - label: Estaría dispuesto/a a ayudar con la implementación
+        - label: Estaría dispuesto/a a ayudar con las pruebas
+        - label: Estaría dispuesto/a a ayudar con la documentación
+
+  - type: input
+    id: contact
+    attributes:
+      label: Información de contacto (opcional)
+      description: Si quieres que te contactemos para discutir esta funcionalidad
+      placeholder: "tu-email@ejemplo.com"

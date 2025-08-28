@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Página de Prueba - Navegador de Pruebas Locales</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .feature-card h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .test-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .test-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .console-output {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online { background: #00ff88; }
+        .status-testing { background: #ffaa00; }
+        .status-error { background: #ff4444; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Navegador de Pruebas Locales</h1>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>🚀 Motor de Navegación</h3>
+                <p><span class="status-indicator status-online"></span>Sistema completo de pestañas</p>
+                <p><span class="status-indicator status-online"></span>Navegación avanzada</p>
+                <p><span class="status-indicator status-online"></span>Zoom dinámico</p>
+                <p><span class="status-indicator status-online"></span>Control de audio</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>🔒 Seguridad Avanzada</h3>
+                <p><span class="status-indicator status-online"></span>Solo URLs locales</p>
+                <p><span class="status-indicator status-online"></span>Validación estricta</p>
+                <p><span class="status-indicator status-online"></span>Sandbox mode</p>
+                <p><span class="status-indicator status-online"></span>CSP habilitado</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>⭐ Marcadores</h3>
+                <p><span class="status-indicator status-online"></span>Organización jerárquica</p>
+                <p><span class="status-indicator status-online"></span>Búsqueda avanzada</p>
+                <p><span class="status-indicator status-online"></span>Tags y favoritos</p>
+                <p><span class="status-indicator status-online"></span>Import/Export</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>📖 Historial</h3>
+                <p><span class="status-indicator status-online"></span>Registro completo</p>
+                <p><span class="status-indicator status-online"></span>Estadísticas detalladas</p>
+                <p><span class="status-indicator status-online"></span>Filtros por fecha</p>
+                <p><span class="status-indicator status-online"></span>Análisis de patrones</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>💻 Developer Tools</h3>
+                <p><span class="status-indicator status-online"></span>Console completa</p>
+                <p><span class="status-indicator status-online"></span>Network monitor</p>
+                <p><span class="status-indicator status-online"></span>Performance metrics</p>
+                <p><span class="status-indicator status-online"></span>Breakpoints</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>🧩 Extensiones</h3>
+                <p><span class="status-indicator status-online"></span>Sistema completo</p>
+                <p><span class="status-indicator status-online"></span>Content scripts</p>
+                <p><span class="status-indicator status-online"></span>Permisos granulares</p>
+                <p><span class="status-indicator status-online"></span>Developer mode</p>
+            </div>
+        </div>
+        
+        <div class="test-buttons">
+            <button class="test-btn" onclick="testConsole()">🖥️ Test Console</button>
+            <button class="test-btn" onclick="testLocalStorage()">💾 Test Storage</button>
+            <button class="test-btn" onclick="testNotifications()">🔔 Test Notifications</button>
+            <button class="test-btn" onclick="testPerformance()">⚡ Test Performance</button>
+            <button class="test-btn" onclick="testFetch()">🌐 Test Network</button>
+            <button class="test-btn" onclick="testErrors()">❌ Test Errors</button>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="pageLoads">1</div>
+                <div class="stat-label">Cargas de Página</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="testsPassed">0</div>
+                <div class="stat-label">Tests Pasados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="loadTime">-</div>
+                <div class="stat-label">Tiempo de Carga (ms)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="memoryUsage">-</div>
+                <div class="stat-label">Memoria (MB)</div>
+            </div>
+        </div>
+        
+        <div class="console-output" id="consoleOutput">
+            <div style="color: #00ff88;">✅ Navegador de Pruebas Locales iniciado correctamente</div>
+            <div style="color: #ffaa00;">⚠️ Modo de desarrollo activo</div>
+            <div style="color: #00aaff;">ℹ️ Todas las funcionalidades están disponibles</div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let testsPassed = 0;
+        let startTime = performance.now();
+        
+        // Actualizar estadísticas iniciales
+        window.addEventListener('load', () => {
+            const loadTime = Math.round(performance.now() - startTime);
+            document.getElementById('loadTime').textContent = loadTime;
+            
+            if (performance.memory) {
+                const memoryMB = Math.round(performance.memory.usedJSHeapSize / 1024 / 1024);
+                document.getElementById('memoryUsage').textContent = memoryMB;
+            }
+            
+            logToConsole('✅ Página cargada completamente', 'success');
+        });
+        
+        // Función para logging
+        function logToConsole(message, type = 'info') {
+            const console = document.getElementById('consoleOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const colors = {
+                success: '#00ff88',
+                error: '#ff4444',
+                warning: '#ffaa00',
+                info: '#00aaff'
+            };
+            
+            const div = document.createElement('div');
+            div.style.color = colors[type] || colors.info;
+            div.innerHTML = `[${timestamp}] ${message}`;
+            console.appendChild(div);
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        function updateTestsPassed() {
+            testsPassed++;
+            document.getElementById('testsPassed').textContent = testsPassed;
+        }
+        
+        // Tests de funcionalidad
+        function testConsole() {
+            logToConsole('🧪 Iniciando test de Console...', 'info');
+            
+            console.log('Test de console.log');
+            console.info('Test de console.info');
+            console.warn('Test de console.warn');
+            console.error('Test de console.error');
+            console.debug('Test de console.debug');
+            
+            logToConsole('✅ Test de Console completado', 'success');
+            updateTestsPassed();
+        }
+        
+        function testLocalStorage() {
+            logToConsole('🧪 Iniciando test de LocalStorage...', 'info');
+            
+            try {
+                // Test localStorage
+                localStorage.setItem('test-key', 'test-value');
+                const value = localStorage.getItem('test-key');
+                
+                if (value === 'test-value') {
+                    logToConsole('✅ LocalStorage funcionando correctamente', 'success');
+                } else {
+                    throw new Error('LocalStorage no funciona correctamente');
+                }
+                
+                // Test sessionStorage
+                sessionStorage.setItem('session-test', 'session-value');
+                const sessionValue = sessionStorage.getItem('session-test');
+                
+                if (sessionValue === 'session-value') {
+                    logToConsole('✅ SessionStorage funcionando correctamente', 'success');
+                } else {
+                    throw new Error('SessionStorage no funciona correctamente');
+                }
+                
+                updateTestsPassed();
+            } catch (error) {
+                logToConsole(`❌ Error en test de Storage: ${error.message}`, 'error');
+            }
+        }
+        
+        function testNotifications() {
+            logToConsole('🧪 Iniciando test de Notifications...', 'info');
+            
+            if ('Notification' in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        new Notification('🧪 Test de Notificación', {
+                            body: 'El sistema de notificaciones está funcionando correctamente',
+                            icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🧪</text></svg>'
+                        });
+                        logToConsole('✅ Notificación enviada correctamente', 'success');
+                        updateTestsPassed();
+                    } else {
+                        logToConsole('⚠️ Permisos de notificación denegados', 'warning');
+                    }
+                });
+            } else {
+                logToConsole('❌ Notifications API no disponible', 'error');
+            }
+        }
+        
+        function testPerformance() {
+            logToConsole('🧪 Iniciando test de Performance...', 'info');
+            
+            // Test performance.now()
+            const start = performance.now();
+            
+            // Simular trabajo
+            let sum = 0;
+            for (let i = 0; i < 1000000; i++) {
+                sum += i;
+            }
+            
+            const end = performance.now();
+            const duration = Math.round(end - start);
+            
+            logToConsole(`⚡ Cálculo completado en ${duration}ms`, 'info');
+            
+            // Test performance.memory si está disponible
+            if (performance.memory) {
+                const memory = performance.memory;
+                logToConsole(`💾 Memoria: ${Math.round(memory.usedJSHeapSize / 1024 / 1024)}MB usados de ${Math.round(memory.totalJSHeapSize / 1024 / 1024)}MB`, 'info');
+            }
+            
+            logToConsole('✅ Test de Performance completado', 'success');
+            updateTestsPassed();
+        }
+        
+        function testFetch() {
+            logToConsole('🧪 Iniciando test de Network (Fetch)...', 'info');
+            
+            // Test con una URL local (esto debería funcionar)
+            fetch('data:text/plain,Hello World')
+                .then(response => response.text())
+                .then(data => {
+                    logToConsole(`✅ Fetch exitoso: ${data}`, 'success');
+                    updateTestsPassed();
+                })
+                .catch(error => {
+                    logToConsole(`❌ Error en Fetch: ${error.message}`, 'error');
+                });
+        }
+        
+        function testErrors() {
+            logToConsole('🧪 Iniciando test de Error Handling...', 'info');
+            
+            // Test error capturado
+            try {
+                throw new Error('Error de prueba capturado');
+            } catch (error) {
+                logToConsole(`✅ Error capturado correctamente: ${error.message}`, 'success');
+            }
+            
+            // Test error no capturado (será capturado por el handler global)
+            setTimeout(() => {
+                throw new Error('Error de prueba no capturado');
+            }, 100);
+            
+            // Test promise rechazada
+            Promise.reject(new Error('Promise rechazada de prueba'))
+                .catch(error => {
+                    logToConsole(`✅ Promise rejection capturada: ${error.message}`, 'success');
+                });
+            
+            updateTestsPassed();
+        }
+        
+        // Handler global de errores
+        window.addEventListener('error', (event) => {
+            logToConsole(`⚠️ Error global capturado: ${event.error.message}`, 'warning');
+        });
+        
+        window.addEventListener('unhandledrejection', (event) => {
+            logToConsole(`⚠️ Promise rejection no manejada: ${event.reason}`, 'warning');
+        });
+        
+        // Actualizar estadísticas cada 5 segundos
+        setInterval(() => {
+            if (performance.memory) {
+                const memoryMB = Math.round(performance.memory.usedJSHeapSize / 1024 / 1024);
+                document.getElementById('memoryUsage').textContent = memoryMB;
+            }
+        }, 5000);
+        
+        // Log inicial
+        logToConsole('🚀 Sistema de pruebas inicializado', 'success');
+        logToConsole('📊 Haz clic en los botones para ejecutar tests', 'info');
+    </script>
+</body>
+</html>

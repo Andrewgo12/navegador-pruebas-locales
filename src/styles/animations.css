@@ -1,0 +1,477 @@
+/**
+ * Animaciones Suaves para el Navegador de Pruebas Locales
+ */
+
+/* Animaciones globales */
+* {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Animaciones de botones */
+.nav-btn, .action-btn, .new-tab-btn {
+    transition: all 0.2s ease;
+    transform: scale(1);
+}
+
+.nav-btn:hover, .action-btn:hover, .new-tab-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.nav-btn:active, .action-btn:active, .new-tab-btn:active {
+    transform: scale(0.95);
+    transition: all 0.1s ease;
+}
+
+/* Animaciones de pestañas */
+.tab {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.tab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.tab.active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tab.closing {
+    animation: tabClose 0.3s ease-out forwards;
+}
+
+.tab.opening {
+    animation: tabOpen 0.3s ease-out forwards;
+}
+
+@keyframes tabClose {
+    0% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        max-width: 200px;
+    }
+    50% {
+        opacity: 0.5;
+        transform: translateX(-10px) scale(0.9);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(-20px) scale(0.8);
+        max-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+}
+
+@keyframes tabOpen {
+    0% {
+        opacity: 0;
+        transform: translateX(20px) scale(0.8);
+        max-width: 0;
+    }
+    50% {
+        opacity: 0.5;
+        transform: translateX(10px) scale(0.9);
+        max-width: 100px;
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        max-width: 200px;
+    }
+}
+
+/* Animaciones de sidebar */
+.sidebar {
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+                opacity 0.3s ease;
+    transform: translateX(-100%);
+    opacity: 0;
+}
+
+.sidebar.visible {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.sidebar-content {
+    transition: all 0.3s ease;
+}
+
+.sidebar-content > * {
+    transition: all 0.2s ease;
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.sidebar:not(.visible) .sidebar-content > * {
+    transform: translateX(-20px);
+    opacity: 0;
+    transition-delay: 0s;
+}
+
+.sidebar.visible .sidebar-content > * {
+    transition-delay: 0.1s;
+}
+
+/* Animaciones de paneles de desarrollo */
+.dev-panel {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(20px);
+    opacity: 0;
+}
+
+.dev-panel.active {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.dev-tab {
+    transition: all 0.2s ease;
+    transform: translateY(0);
+}
+
+.dev-tab:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.dev-tab.active {
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Animaciones de loading */
+.loading-indicator {
+    transition: all 0.3s ease;
+}
+
+.loading-indicator.active {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 0.6;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+    100% {
+        opacity: 0.6;
+        transform: scale(1);
+    }
+}
+
+/* Animaciones de webview */
+.webview-frame {
+    transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: scale(0.98);
+    opacity: 0;
+}
+
+.webview-frame.loaded {
+    transform: scale(1);
+    opacity: 1;
+}
+
+/* Animaciones de welcome screen */
+.welcome-screen {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.welcome-screen.hiding {
+    animation: fadeOut 0.5s ease-out forwards;
+}
+
+.welcome-screen.showing {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+@keyframes fadeOut {
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+}
+
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Animaciones de quick actions */
+.quick-action {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(0);
+}
+
+.quick-action:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.quick-action:active {
+    transform: translateY(-2px);
+    transition: all 0.1s ease;
+}
+
+/* Animaciones de menús desplegables */
+.dropdown-container {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-trigger {
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+}
+
+.dropdown-arrow {
+    transition: transform 0.2s ease;
+}
+
+.dropdown-container.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 250px;
+    background: var(--bg-secondary, #2d2d2d);
+    border: 1px solid var(--border-color, #555);
+    border-radius: 6px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    z-index: 10000;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(-10px) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.dropdown-menu.visible {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: all;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text-primary, #fff);
+    border-bottom: 1px solid var(--border-color, #444);
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item:hover {
+    background: var(--bg-hover, #4d4d4d);
+    transform: translateX(4px);
+}
+
+.dropdown-separator {
+    height: 1px;
+    background: var(--border-color, #555);
+    margin: 4px 0;
+}
+
+.item-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+.item-text {
+    flex: 1;
+    font-size: 13px;
+}
+
+.item-shortcut {
+    font-size: 11px;
+    color: var(--text-secondary, #ccc);
+    background: var(--bg-tertiary, #3d3d3d);
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+/* Animaciones de notificaciones */
+.notification {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+.notification.show {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.notification.hide {
+    animation: slideOut 0.3s ease-out forwards;
+}
+
+@keyframes slideOut {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* Animaciones de modales */
+.modal {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: scale(0.9);
+    opacity: 0;
+}
+
+.modal.visible {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.modal-backdrop {
+    transition: opacity 0.3s ease;
+    opacity: 0;
+}
+
+.modal-backdrop.visible {
+    opacity: 1;
+}
+
+/* Animaciones de formularios */
+.form-group input, .form-group select, .form-group textarea {
+    transition: all 0.2s ease;
+    border-color: transparent;
+}
+
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #007acc;
+}
+
+/* Animaciones de progreso */
+.progress-bar {
+    transition: width 0.3s ease;
+}
+
+.progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* Animaciones de hover para elementos interactivos */
+.bookmark-item, .history-item, .download-item {
+    transition: all 0.2s ease;
+    transform: translateX(0);
+}
+
+.bookmark-item:hover, .history-item:hover, .download-item:hover {
+    transform: translateX(4px);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Animaciones de estado de carga */
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    animation: loading-sweep 1.5s infinite;
+}
+
+@keyframes loading-sweep {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+/* Animaciones de zoom */
+.zoom-animation {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Animaciones de scroll suave */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Animaciones de aparición escalonada */
+.stagger-animation > * {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: staggerIn 0.6s ease-out forwards;
+}
+
+.stagger-animation > *:nth-child(1) { animation-delay: 0.1s; }
+.stagger-animation > *:nth-child(2) { animation-delay: 0.2s; }
+.stagger-animation > *:nth-child(3) { animation-delay: 0.3s; }
+.stagger-animation > *:nth-child(4) { animation-delay: 0.4s; }
+.stagger-animation > *:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes staggerIn {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

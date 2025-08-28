@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sin Conexión - Navegador Profesional</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .offline-container {
+            text-align: center;
+            max-width: 600px;
+            padding: 40px 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .offline-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        .offline-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #007acc, #54a0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .offline-subtitle {
+            font-size: 24px;
+            color: #cccccc;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .offline-description {
+            font-size: 16px;
+            color: #999999;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .offline-actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #007acc, #0056b3);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 122, 204, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 122, 204, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .offline-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .feature-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .feature-description {
+            font-size: 14px;
+            color: #cccccc;
+            line-height: 1.5;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .status-offline {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .status-online {
+            background: rgba(81, 207, 102, 0.2);
+            border: 1px solid #51cf66;
+            color: #51cf66;
+        }
+
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .loading-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: loadingDot 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes loadingDot {
+            0%, 80%, 100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .offline-title {
+                font-size: 36px;
+            }
+            
+            .offline-subtitle {
+                font-size: 20px;
+            }
+            
+            .offline-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .offline-features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status status-offline" id="connectionStatus">
+        <span>📡</span>
+        <span>Sin conexión</span>
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+    </div>
+
+    <div class="offline-container">
+        <div class="offline-icon">📡</div>
+        
+        <h1 class="offline-title">Sin Conexión</h1>
+        
+        <h2 class="offline-subtitle">No hay conexión a Internet</h2>
+        
+        <p class="offline-description">
+            No se puede conectar a Internet en este momento. Verifica tu conexión de red 
+            e intenta nuevamente. Mientras tanto, puedes usar las funciones offline del navegador.
+        </p>
+        
+        <div class="offline-actions">
+            <button class="btn btn-primary" onclick="retryConnection()">
+                <span>🔄</span>
+                <span>Reintentar</span>
+            </button>
+            
+            <button class="btn btn-secondary" onclick="goOfflineMode()">
+                <span>📱</span>
+                <span>Modo Offline</span>
+            </button>
+        </div>
+        
+        <div class="offline-features">
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <div class="feature-title">Historial Local</div>
+                <div class="feature-description">
+                    Accede a tu historial de navegación guardado localmente
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <div class="feature-title">Favoritos</div>
+                <div class="feature-description">
+                    Navega por tus sitios favoritos guardados
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🛠️</div>
+                <div class="feature-title">Herramientas</div>
+                <div class="feature-description">
+                    Usa herramientas de desarrollo y utilidades offline
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📝</div>
+                <div class="feature-title">Notas</div>
+                <div class="feature-description">
+                    Crea y edita notas que se guardan localmente
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Verificar estado de conexión
+        function checkConnection() {
+            const status = document.getElementById('connectionStatus');
+            
+            if (navigator.onLine) {
+                status.className = 'connection-status status-online';
+                status.innerHTML = '<span>🌐</span><span>Conectado</span>';
+                
+                // Redirigir a la página principal después de 2 segundos
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 2000);
+            } else {
+                status.className = 'connection-status status-offline';
+                status.innerHTML = `
+                    <span>📡</span>
+                    <span>Sin conexión</span>
+                    <div class="loading-dots">
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
+                    </div>
+                `;
+            }
+        }
+
+        // Reintentar conexión
+        function retryConnection() {
+            checkConnection();
+            
+            if (!navigator.onLine) {
+                // Mostrar mensaje de reintento
+                const btn = event.target.closest('.btn');
+                const originalText = btn.innerHTML;
+                
+                btn.innerHTML = '<span>⏳</span><span>Verificando...</span>';
+                btn.disabled = true;
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    checkConnection();
+                }, 2000);
+            }
+        }
+
+        // Ir a modo offline
+        function goOfflineMode() {
+            // Intentar abrir la aplicación en modo offline
+            if (window.opener || window.parent !== window) {
+                // Si se abrió desde la aplicación principal
+                window.close();
+            } else {
+                // Redirigir a la página principal
+                window.location.href = '/';
+            }
+        }
+
+        // Escuchar cambios en el estado de conexión
+        window.addEventListener('online', () => {
+            console.log('🌐 Conexión restaurada');
+            checkConnection();
+        });
+
+        window.addEventListener('offline', () => {
+            console.log('📡 Conexión perdida');
+            checkConnection();
+        });
+
+        // Verificar conexión al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            checkConnection();
+            
+            // Verificar conexión cada 5 segundos
+            setInterval(checkConnection, 5000);
+        });
+
+        // Manejar teclas de acceso rápido
+        document.addEventListener('keydown', (e) => {
+            // F5 o Ctrl+R - Reintentar
+            if (e.key === 'F5' || (e.ctrlKey && e.key === 'r')) {
+                e.preventDefault();
+                retryConnection();
+            }
+            
+            // Escape - Ir a modo offline
+            if (e.key === 'Escape') {
+                goOfflineMode();
+            }
+        });
+    </script>
+</body>
+</html>

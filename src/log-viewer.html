@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visor de Logs - Navegador de Pruebas Locales</title>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/log-viewer.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            background: #1e1e1e;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 10001;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .notification.success {
+            background: #4caf50;
+        }
+        
+        .notification.error {
+            background: #f44336;
+        }
+        
+        .notification.warning {
+            background: #ff9800;
+        }
+        
+        .notification.info {
+            background: #2196f3;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Estilos específicos para el modal de detalles */
+        .log-details {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .detail-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #3e3e42;
+        }
+        
+        .detail-section:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-section h4 {
+            margin: 0 0 10px 0;
+            color: #4fc3f7;
+            font-size: 16px;
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .detail-item label {
+            font-size: 12px;
+            color: #b3b3b3;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .detail-item span {
+            font-size: 14px;
+            color: #d4d4d4;
+        }
+        
+        .message-content pre,
+        .details-content pre,
+        .metadata-content pre {
+            background: #2d2d30;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 3px solid #007acc;
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #d4d4d4;
+        }
+        
+        .location-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        /* Estilos para formularios en modales */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #d4d4d4;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            background: #3c3c3c;
+            border: 1px solid #5a5a5a;
+            border-radius: 4px;
+            color: #d4d4d4;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #007acc;
+            box-shadow: 0 0 0 2px rgba(0, 122, 204, 0.2);
+        }
+        
+        .form-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+        
+        /* Modales */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        
+        .modal.hidden {
+            display: none;
+        }
+        
+        .modal-content {
+            background: #2d2d30;
+            color: #d4d4d4;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content.large {
+            max-width: 900px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid #3e3e42;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: #d4d4d4;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 20px 24px;
+            border-top: 1px solid #3e3e42;
+        }
+        
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #2d2d30;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #5a5a5a;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6a6a6a;
+        }
+        
+        /* Animaciones de carga */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #3e3e42;
+            border-top: 2px solid #007acc;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="log-viewer-container"></div>
+
+    <!-- Scripts -->
+    <script type="module" src="components/log-viewer.js"></script>
+    <script type="module">
+        // Importar funciones de Tauri
+        import { invoke } from '@tauri-apps/api/core';
+        
+        // Variables globales
+        let logViewer = null;
+        
+        // Sistema de notificaciones simple
+        window.notificationManager = {
+            show: function(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                // Auto-remove después de 5 segundos
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 5000);
+                
+                // Permitir cerrar haciendo clic
+                notification.addEventListener('click', () => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                });
+            }
+        };
+        
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // Inicializar visor de logs
+                logViewer = new LogViewer('log-viewer-container', {
+                    autoRefresh: true,
+                    refreshInterval: 5000,
+                    maxEntries: 1000,
+                    showTimestamps: true,
+                    showLevels: true,
+                    showCategories: true,
+                    showModules: true
+                });
+                
+                // Exponer globalmente
+                window.logViewer = logViewer;
+                
+                console.log('Visor de Logs inicializado correctamente');
+                window.notificationManager.show('Visor de Logs listo para usar', 'success');
+                
+            } catch (error) {
+                console.error('Error inicializando visor de logs:', error);
+                window.notificationManager.show('Error inicializando visor de logs', 'error');
+            }
+        });
+        
+        // Funciones de utilidad para los modales
+        window.closeLogDetailsModal = function() {
+            document.getElementById('log-details-modal').classList.add('hidden');
+        };
+        
+        window.closeLogConfigModal = function() {
+            document.getElementById('log-config-modal').classList.add('hidden');
+        };
+        
+        // Manejar clics fuera de los dropdowns
+        document.addEventListener('click', function(e) {
+            const dropdowns = document.querySelectorAll('.dropdown-menu');
+            dropdowns.forEach(dropdown => {
+                if (!dropdown.closest('.dropdown').contains(e.target)) {
+                    dropdown.classList.remove('show');
+                }
+            });
+        });
+        
+        // Atajos de teclado
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+R - Actualizar logs
+            if (e.ctrlKey && e.key === 'r') {
+                e.preventDefault();
+                if (window.logViewer) {
+                    window.logViewer.refreshLogs();
+                }
+            }
+            
+            // Ctrl+L - Limpiar logs
+            if (e.ctrlKey && e.key === 'l') {
+                e.preventDefault();
+                if (window.logViewer) {
+                    window.logViewer.clearLogs();
+                }
+            }
+            
+            // Escape - Cerrar modales
+            if (e.key === 'Escape') {
+                const modals = document.querySelectorAll('.modal:not(.hidden)');
+                modals.forEach(modal => {
+                    modal.classList.add('hidden');
+                });
+            }
+            
+            // Ctrl+F - Enfocar búsqueda
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                const searchInput = document.getElementById('log-search');
+                if (searchInput) {
+                    searchInput.focus();
+                }
+            }
+            
+            // F5 - Actualizar
+            if (e.key === 'F5') {
+                e.preventDefault();
+                if (window.logViewer) {
+                    window.logViewer.refreshLogs();
+                }
+            }
+        });
+        
+        // Función para volver al navegador principal
+        window.goBack = function() {
+            window.history.back();
+        };
+        
+        // Exponer funciones globalmente
+        window.showNotification = window.notificationManager.show;
+        
+        // Configurar botón de copiar en modal de detalles
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const copyBtn = document.getElementById('copy-log-btn');
+                if (copyBtn) {
+                    copyBtn.addEventListener('click', function() {
+                        if (window.logViewer && window.logViewer.selectedEntry) {
+                            const log = window.logViewer.selectedEntry;
+                            const logText = JSON.stringify(log, null, 2);
+                            
+                            navigator.clipboard.writeText(logText).then(() => {
+                                window.notificationManager.show('Log copiado al portapapeles', 'success');
+                            }).catch(() => {
+                                window.notificationManager.show('Error copiando log', 'error');
+                            });
+                        }
+                    });
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

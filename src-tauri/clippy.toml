@@ -1,0 +1,37 @@
+# Configuración de Clippy para Navegador de Pruebas Locales
+
+# Límites de complejidad
+cognitive-complexity-threshold = 30
+type-complexity-threshold = 250
+
+# Configuración de lints
+# Permitir algunos lints específicos del proyecto
+allow-expect-in-tests = true
+allow-unwrap-in-tests = true
+
+# Configuración de documentación
+missing-docs-in-private-items = false
+
+# Configuración de performance
+single-char-lifetime-names = true
+
+# Configuración específica del proyecto
+avoid-breaking-exported-api = true
+msrv = "1.70.0"
+
+# Lints específicos para el proyecto de seguridad
+# Ser estricto con operaciones de red y archivos
+disallowed-methods = [
+    "std::process::Command::new",
+    "std::fs::remove_file",
+    "std::fs::remove_dir_all",
+]
+
+# Configuración de strings
+max-suggested-slice-pattern-length = 3
+
+# Configuración de enums
+enum-variant-names-threshold = 3
+
+# Configuración de arrays
+array-size-threshold = 512000

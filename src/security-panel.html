@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Seguridad - Navegador de Pruebas Locales</title>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/security-panel.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .security-panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .panel-header {
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .panel-title h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .security-icon {
+            font-size: 28px;
+            color: #4caf50;
+        }
+        
+        .security-level {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .security-level.maximum {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+        
+        .security-level.high {
+            background: rgba(139, 195, 74, 0.2);
+            color: #8bc34a;
+        }
+        
+        .security-level.medium {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        
+        .security-level.low {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ff9800;
+        }
+        
+        .security-level.minimal {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        .panel-content {
+            flex: 1;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        
+        .security-section {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .section-icon {
+            font-size: 20px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #3e3e42;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .toggle-switch.active {
+            background: #007acc;
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+        
+        .toggle-switch.active::after {
+            transform: translateX(24px);
+        }
+        
+        .permission-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .permission-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+        
+        .permission-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .permission-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .permission-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .permission-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .permission-name {
+            font-weight: 500;
+            color: #ffffff;
+        }
+        
+        .permission-description {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #3c3c3c;
+            border: 1px solid #5a5a5a;
+            border-radius: 6px;
+            color: #d4d4d4;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: #4a4a4a;
+            border-color: #6a6a6a;
+        }
+        
+        .btn-primary {
+            background: #007acc;
+            border-color: #005a9e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #005a9e;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            border-color: #c0392b;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .actions-bar {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #3e3e42;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 10001;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .notification.success {
+            background: #4caf50;
+        }
+        
+        .notification.error {
+            background: #f44336;
+        }
+        
+        .notification.warning {
+            background: #ff9800;
+        }
+        
+        .notification.info {
+            background: #2196f3;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .panel-content {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+            
+            .panel-header {
+                padding: 16px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="security-panel">
+        <!-- Header -->
+        <div class="panel-header">
+            <div class="panel-title">
+                <span class="security-icon">🛡️</span>
+                <h1>Panel de Seguridad</h1>
+            </div>
+            <div class="security-level" id="security-level">
+                <span class="level-icon">🔒</span>
+                <span class="level-text">Cargando...</span>
+            </div>
+        </div>
+        
+        <!-- Content -->
+        <div class="panel-content">
+            <!-- Configuración de Red -->
+            <div class="security-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <span class="section-icon">🌐</span>
+                        Seguridad de Red
+                    </div>
+                    <div class="toggle-switch" id="network-security-toggle">
+                    </div>
+                </div>
+                
+                <div class="permission-list">
+                    <div class="permission-item">
+                        <div class="permission-info">
+                            <span class="permission-icon">🚫</span>
+                            <div class="permission-details">
+                                <span class="permission-name">Bloquear Internet</span>
+                                <span class="permission-description">Solo permite acceso a localhost</span>
+                            </div>
+                        </div>
+                        <div class="toggle-switch" id="block-internet-toggle"></div>
+                    </div>
+                    
+                    <div class="permission-item">
+                        <div class="permission-info">
+                            <span class="permission-icon">🏠</span>
+                            <div class="permission-details">
+                                <span class="permission-name">Solo Localhost</span>
+                                <span class="permission-description">Restringir a 127.0.0.1 y localhost</span>
+                            </div>
+                        </div>
+                        <div class="toggle-switch" id="localhost-only-toggle"></div>
+                    </div>
+                    
+                    <div class="permission-item">
+                        <div class="permission-info">
+                            <span class="permission-icon">🔍</span>
+                            <div class="permission-details">
+                                <span class="permission-name">Modo Estricto</span>
+                                <span class="permission-description">Validación estricta de URLs</span>
+                            </div>
+                        </div>
+                        <div class="toggle-switch" id="strict-mode-toggle"></div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="blocked-attempts">0</div>
+                        <div class="stat-label">Intentos Bloqueados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="allowed-connections">0</div>
+                        <div class="stat-label">Conexiones Permitidas</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Permisos del Sistema -->
+            <div class="security-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <span class="section-icon">🔐</span>
+                        Permisos del Sistema
+                    </div>
+                </div>
+                
+                <div class="permission-list" id="system-permissions">
+                    <!-- Se llenan dinámicamente -->
+                </div>
+                
+                <div class="actions-bar">
+                    <button class="btn btn-danger" onclick="blockAllPermissions()">
+                        <span>🚫</span>
+                        Bloquear Todo
+                    </button>
+                    <button class="btn" onclick="resetPermissions()">
+                        <span>🔄</span>
+                        Restaurar
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Sandbox de Pestañas -->
+            <div class="security-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <span class="section-icon">📦</span>
+                        Sandbox de Pestañas
+                    </div>
+                    <div class="toggle-switch active" id="sandbox-toggle"></div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="active-processes">0</div>
+                        <div class="stat-label">Procesos Activos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="memory-usage">0</div>
+                        <div class="stat-label">Memoria (MB)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="cpu-usage">0</div>
+                        <div class="stat-label">CPU (%)</div>
+                    </div>
+                </div>
+                
+                <div class="actions-bar">
+                    <button class="btn" onclick="cleanupProcesses()">
+                        <span>🧹</span>
+                        Limpiar Procesos
+                    </button>
+                    <button class="btn btn-primary" onclick="viewProcesses()">
+                        <span>👁️</span>
+                        Ver Procesos
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Estadísticas y Reportes -->
+            <div class="security-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <span class="section-icon">📊</span>
+                        Estadísticas y Reportes
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-violations">0</div>
+                        <div class="stat-label">Violaciones Detectadas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="security-score">100</div>
+                        <div class="stat-label">Puntuación Seguridad</div>
+                    </div>
+                </div>
+                
+                <div class="actions-bar">
+                    <button class="btn btn-primary" onclick="generateReport()">
+                        <span>📋</span>
+                        Generar Reporte
+                    </button>
+                    <button class="btn" onclick="exportSettings()">
+                        <span>💾</span>
+                        Exportar Config
+                    </button>
+                    <button class="btn" onclick="clearStats()">
+                        <span>🗑️</span>
+                        Limpiar Stats
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="scripts/security-panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+name: 🐛 Bug Report
+description: Reportar un error o problema en el Navegador de Pruebas Locales
+title: "[BUG] "
+labels: ["bug", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar un bug. Por favor completa la información solicitada para ayudarnos a reproducir y corregir el problema.
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Verificaciones previas
+      description: Por favor confirma que has realizado estas verificaciones
+      options:
+        - label: He buscado en issues existentes y no encontré un reporte similar
+          required: true
+        - label: He leído la documentación y el problema persiste
+          required: true
+        - label: Estoy usando la versión más reciente del navegador
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Versión del Navegador
+      description: ¿Qué versión del Navegador de Pruebas Locales estás usando?
+      placeholder: "ej. 1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema Operativo
+      description: ¿En qué sistema operativo ocurre el problema?
+      options:
+        - Windows 10
+        - Windows 11
+        - macOS 10.15 (Catalina)
+        - macOS 11 (Big Sur)
+        - macOS 12 (Monterey)
+        - macOS 13 (Ventura)
+        - Ubuntu 18.04
+        - Ubuntu 20.04
+        - Ubuntu 22.04
+        - Otra distribución Linux
+        - Otro (especificar en descripción)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Método de Instalación
+      description: ¿Cómo instalaste el navegador?
+      options:
+        - Instalador oficial (.exe/.dmg/.deb)
+        - AppImage (Linux)
+        - Compilado desde código fuente
+        - Docker
+        - Otro (especificar en descripción)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción del problema
+      description: Describe claramente qué está pasando
+      placeholder: "Describe el problema de manera clara y concisa..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      description: Lista los pasos exactos para reproducir el problema
+      placeholder: |
+        1. Ir a '...'
+        2. Hacer clic en '...'
+        3. Escribir '...'
+        4. Ver error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+      description: ¿Qué esperabas que pasara?
+      placeholder: "Describe qué debería haber pasado..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamiento actual
+      description: ¿Qué pasó en realidad?
+      placeholder: "Describe qué pasó realmente..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severidad
+      description: ¿Qué tan severo es este problema?
+      options:
+        - Crítico (la aplicación no funciona)
+        - Alto (funcionalidad principal afectada)
+        - Medio (funcionalidad secundaria afectada)
+        - Bajo (problema cosmético o menor)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Frecuencia
+      description: ¿Con qué frecuencia ocurre este problema?
+      options:
+        - Siempre (100%)
+        - Frecuentemente (75-99%)
+        - A veces (25-74%)
+        - Raramente (1-24%)
+        - Una sola vez
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs relevantes
+      description: |
+        Incluye logs relevantes del navegador. 
+        Los logs se encuentran en:
+        - Windows: %APPDATA%\navegador-local\logs\
+        - macOS: ~/Library/Application Support/navegador-local/logs/
+        - Linux: ~/.local/share/navegador-local/logs/
+      placeholder: "Pega aquí los logs relevantes..."
+      render: shell
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Errores de consola
+      description: Si hay errores en la consola del navegador (F12), inclúyelos aquí
+      placeholder: "Pega aquí los errores de la consola..."
+      render: javascript
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: |
+        Si es relevante, adjunta screenshots del problema.
+        Puedes arrastrar y soltar imágenes aquí.
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Información adicional
+      description: |
+        Cualquier otra información que pueda ser útil:
+        - Configuración especial
+        - Extensiones instaladas
+        - Hardware específico
+        - Otros programas ejecutándose
+      placeholder: "Información adicional..."
+
+  - type: checkboxes
+    id: environment
+    attributes:
+      label: Entorno
+      description: Marca todas las opciones que apliquen
+      options:
+        - label: Ejecutándose como aplicación nativa
+        - label: Ejecutándose en navegador web
+        - label: Ejecutándose en Docker
+        - label: Ejecutándose en máquina virtual
+        - label: Usando proxy o VPN
+        - label: Firewall o antivirus activo
+        - label: Múltiples monitores
+        - label: Configuración de DPI alta
+
+  - type: input
+    id: contact
+    attributes:
+      label: Información de contacto (opcional)
+      description: Si quieres que te contactemos para más información
+      placeholder: "tu-email@ejemplo.com"

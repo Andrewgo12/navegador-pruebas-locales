@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 - Error del Servidor | Navegador de Pruebas Locales</title>
+    <meta name="description" content="Error interno del servidor en el Navegador de Pruebas Locales">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .error-container {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            background: rgba(45, 45, 45, 0.8);
+            border-radius: 12px;
+            border: 1px solid #555555;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .error-code {
+            font-size: 8rem;
+            font-weight: 900;
+            color: #ff4757;
+            text-shadow: 0 0 20px rgba(255, 71, 87, 0.3);
+            margin-bottom: 20px;
+            line-height: 1;
+        }
+
+        .error-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .error-description {
+            font-size: 1.1rem;
+            color: #cccccc;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .error-suggestions {
+            text-align: left;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .error-suggestions h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .error-suggestions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .error-suggestions li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+            color: #e0e0e0;
+        }
+
+        .error-suggestions li::before {
+            content: "⚠";
+            position: absolute;
+            left: 0;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #cccccc;
+            border: 2px solid #555555;
+        }
+
+        .btn-secondary:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            transform: translateY(-2px);
+        }
+
+        .error-info {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #555555;
+            font-size: 0.9rem;
+            color: #888888;
+        }
+
+        .browser-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 20px 0;
+            padding: 10px 15px;
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 6px;
+            color: #ff6b6b;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(255, 107, 107, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .error-code {
+                font-size: 6rem;
+            }
+
+            .error-title {
+                font-size: 1.5rem;
+            }
+
+            .error-container {
+                padding: 30px 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container fade-in">
+        <div class="browser-icon">⚠️</div>
+        
+        <div class="error-code">500</div>
+        
+        <h1 class="error-title">Error Interno del Servidor</h1>
+        
+        <div class="status-indicator">
+            <div class="pulse"></div>
+            <span>Servidor experimentando problemas</span>
+        </div>
+        
+        <p class="error-description">
+            Ha ocurrido un error interno en el servidor del Navegador de Pruebas Locales.
+            Nuestro equipo ha sido notificado automáticamente y está trabajando para resolver el problema.
+        </p>
+
+        <div class="error-suggestions">
+            <h3>Posibles soluciones:</h3>
+            <ul>
+                <li>Espera unos minutos y recarga la página</li>
+                <li>Verifica que el servidor local esté ejecutándose correctamente</li>
+                <li>Revisa los logs del servidor para más detalles</li>
+                <li>Reinicia el servicio del Navegador de Pruebas Locales</li>
+                <li>Verifica que no haya problemas de conectividad</li>
+                <li>Comprueba que los puertos necesarios estén disponibles</li>
+            </ul>
+        </div>
+
+        <div class="action-buttons">
+            <button onclick="location.reload()" class="btn btn-primary">
+                🔄 Reintentar
+            </button>
+            <a href="/" class="btn btn-secondary">
+                🏠 Ir al Inicio
+            </a>
+            <button onclick="history.back()" class="btn btn-secondary">
+                ← Volver Atrás
+            </button>
+        </div>
+
+        <div class="error-info">
+            <p><strong>Navegador de Pruebas Locales v1.0.0</strong></p>
+            <p>Error ID: <span id="error-id"></span></p>
+            <p>Timestamp: <span id="timestamp"></span></p>
+            <p>Si el problema persiste, revisa los logs del servidor o contacta al administrador.</p>
+        </div>
+    </div>
+
+    <script>
+        // Generar ID de error único
+        function generateErrorId() {
+            return 'ERR-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+        }
+
+        // Mostrar información del error
+        document.getElementById('error-id').textContent = generateErrorId();
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+
+        // Agregar funcionalidad de teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                history.back();
+            } else if (e.key === 'Enter' || (e.key === 'r' && e.ctrlKey)) {
+                e.preventDefault();
+                location.reload();
+            }
+        });
+
+        // Auto-retry después de 10 segundos
+        let retryCountdown = 10;
+        const retryButton = document.querySelector('.btn-primary');
+        const originalText = retryButton.innerHTML;
+
+        const autoRetry = setInterval(() => {
+            retryButton.innerHTML = `🔄 Reintentar (${retryCountdown}s)`;
+            retryCountdown--;
+            
+            if (retryCountdown < 0) {
+                clearInterval(autoRetry);
+                location.reload();
+            }
+        }, 1000);
+
+        // Cancelar auto-retry si el usuario interactúa
+        document.addEventListener('click', () => {
+            clearInterval(autoRetry);
+            retryButton.innerHTML = originalText;
+        });
+
+        document.addEventListener('keydown', () => {
+            clearInterval(autoRetry);
+            retryButton.innerHTML = originalText;
+        });
+
+        // Intentar reportar el error (si hay conectividad)
+        try {
+            fetch('/api/error-report', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    error_type: '500_internal_server_error',
+                    timestamp: new Date().toISOString(),
+                    user_agent: navigator.userAgent,
+                    url: window.location.href,
+                    referrer: document.referrer
+                })
+            }).catch(() => {
+                // Silenciar errores de reporte
+            });
+        } catch (e) {
+            // Silenciar errores de reporte
+        }
+    </script>
+</body>
+</html>

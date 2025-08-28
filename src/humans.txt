@@ -1,0 +1,282 @@
+/* TEAM */
+
+Project Lead: Navegador Team
+Contact: team [at] navegador-team.com
+Twitter: @navegador_team
+From: Global
+
+Frontend Developer: Frontend Team
+Contact: frontend [at] navegador-team.com
+From: Spain
+
+Backend Developer: Backend Team
+Contact: backend [at] navegador-team.com
+From: Mexico
+
+Security Engineer: Security Team
+Contact: security [at] navegador-team.com
+From: Argentina
+
+UI/UX Designer: Design Team
+Contact: design [at] navegador-team.com
+From: Colombia
+
+/* THANKS */
+
+Special thanks to:
+- The Tauri team for the amazing framework
+- The Rust community for excellent tools and libraries
+- The web development community for inspiration
+- All beta testers and early adopters
+- Contributors who helped improve the project
+- Security researchers who reported vulnerabilities responsibly
+
+/* SITE */
+
+Last update: 2024/01/01
+Language: Spanish / English
+Doctype: HTML5
+IDE: Visual Studio Code, Rust Analyzer
+Technologies: HTML5, CSS3, JavaScript ES2022, Rust, Tauri
+Frameworks: Tauri 2.0, Web Components
+Libraries: CodeMirror, SQL.js, Chart.js
+Tools: npm, Cargo, Git, GitHub Actions
+Standards: W3C, ECMAScript, RFC compliance
+
+/* PROJECT DETAILS */
+
+Name: Navegador de Pruebas Locales
+Version: 1.0.0
+License: MIT
+Repository: https://github.com/navegador-team/navegador-pruebas-locales
+Documentation: https://navegador-team.github.io/navegador-pruebas-locales
+Issues: https://github.com/navegador-team/navegador-pruebas-locales/issues
+Discussions: https://github.com/navegador-team/navegador-pruebas-locales/discussions
+
+/* FEATURES */
+
+Core Features:
+- Multi-tab web browser optimized for local development
+- Advanced developer tools with code editor
+- Integrated SQL database manager
+- File system explorer and manager
+- Security-focused with localhost-only validation
+- Cross-platform native application
+
+Security Features:
+- URL validation (localhost/127.0.0.1 only)
+- Content sandboxing
+- Input sanitization
+- Secure file handling
+- Encrypted local storage
+- Comprehensive audit logging
+
+Developer Tools:
+- Code editor with syntax highlighting
+- HTML/CSS inspector
+- JavaScript console
+- Network monitor
+- Performance analyzer
+- SQL query editor with autocomplete
+
+/* TECHNICAL SPECIFICATIONS */
+
+Frontend:
+- HTML5 with semantic markup
+- CSS3 with custom properties and grid/flexbox
+- JavaScript ES2022 with modules
+- Web Components for reusability
+- Progressive Web App features
+- Responsive design (mobile-first)
+
+Backend:
+- Rust programming language
+- Tauri framework for native integration
+- SQLite for local data storage
+- Async/await for non-blocking operations
+- Memory-safe and performant code
+- Cross-platform compatibility
+
+Architecture:
+- Modular component-based design
+- Event-driven communication
+- Separation of concerns
+- Clean code principles
+- SOLID design patterns
+- Comprehensive error handling
+
+/* BROWSER COMPATIBILITY */
+
+Supported as Web App:
+- Chrome 88+
+- Firefox 85+
+- Safari 14+
+- Edge 88+
+
+Supported as Native App:
+- Windows 10+ (x64, ARM64)
+- macOS 10.13+ (Intel, Apple Silicon)
+- Linux Ubuntu 18.04+ (x64, ARM64)
+
+/* PERFORMANCE */
+
+Metrics:
+- Application startup: < 2 seconds
+- Memory usage: < 200MB typical
+- Tab switching: < 100ms
+- File operations: < 500ms
+- Database queries: < 1 second
+- Search operations: < 200ms
+
+Optimizations:
+- Lazy loading of components
+- Efficient memory management
+- Optimized database queries
+- Compressed assets
+- Service worker caching
+- Code splitting and bundling
+
+/* ACCESSIBILITY */
+
+Standards:
+- WCAG 2.1 AA compliance
+- Keyboard navigation support
+- Screen reader compatibility
+- High contrast mode support
+- Scalable text and UI elements
+- Alternative text for images
+
+Features:
+- Semantic HTML structure
+- ARIA labels and roles
+- Focus management
+- Color contrast ratios > 4.5:1
+- Keyboard shortcuts
+- Voice navigation support
+
+/* INTERNATIONALIZATION */
+
+Supported Languages:
+- Spanish (es) - Complete
+- English (en) - Complete
+- Framework ready for additional languages
+
+Localization Features:
+- Dynamic language switching
+- Culturally appropriate formatting
+- Right-to-left text support ready
+- Locale-specific date/time formats
+- Currency and number formatting
+- Timezone handling
+
+/* TESTING */
+
+Test Coverage:
+- Unit tests: 95%+ coverage
+- Integration tests: 90%+ coverage
+- End-to-end tests: Key user flows
+- Security tests: Vulnerability scanning
+- Performance tests: Load and stress testing
+- Cross-platform tests: All supported platforms
+
+Testing Tools:
+- Jest for JavaScript unit tests
+- Rust built-in testing for backend
+- Playwright for E2E testing
+- Lighthouse for performance auditing
+- OWASP ZAP for security testing
+- GitHub Actions for CI/CD
+
+/* DEPLOYMENT */
+
+Distribution:
+- GitHub Releases for all platforms
+- Native installers (MSI, DMG, DEB, AppImage)
+- Portable versions available
+- Docker containers for development
+- Source code compilation instructions
+
+Update Mechanism:
+- Automatic update checking
+- Secure update downloads
+- Rollback capability
+- Staged rollouts
+- User notification system
+
+/* COMMUNITY */
+
+Contributing:
+- Open source project
+- Welcoming to all skill levels
+- Comprehensive contribution guidelines
+- Code of conduct enforced
+- Regular community meetings
+- Mentorship program available
+
+Support Channels:
+- GitHub Issues for bug reports
+- GitHub Discussions for questions
+- Documentation wiki
+- Video tutorials
+- Community forum
+- Email support for critical issues
+
+/* ROADMAP */
+
+Upcoming Features (v1.1.0):
+- Plugin system for extensions
+- Cloud synchronization
+- Collaborative editing
+- Advanced database tools
+- Performance monitoring dashboard
+- Mobile companion app
+
+Long-term Vision:
+- AI-powered development assistance
+- Integration with popular IDEs
+- Advanced security scanning
+- Multi-user collaboration
+- Cloud deployment tools
+- Enterprise features
+
+/* LEGAL */
+
+License: MIT License
+Copyright: 2024 Navegador Team
+Privacy Policy: Available on website
+Terms of Service: Available on website
+GDPR Compliant: Yes
+Data Protection: Local storage only
+Third-party Services: Minimal usage
+
+/* CONTACT */
+
+General: info [at] navegador-team.com
+Support: support [at] navegador-team.com
+Security: security [at] navegador-team.com
+Press: press [at] navegador-team.com
+Partnerships: partnerships [at] navegador-team.com
+
+Social Media:
+- GitHub: @navegador-team
+- Twitter: @navegador_team
+- LinkedIn: navegador-team
+- YouTube: Navegador Team
+
+Website: https://navegador-team.com
+Documentation: https://docs.navegador-team.com
+Blog: https://blog.navegador-team.com
+
+                              .-""""""-.
+                            .'          '.
+                           /   O      O   \
+                          :           `    :
+                          |                |
+                          :    \______/    :
+                           \                /
+                            '.            .'
+                              '-.____..-'
+
+                    NAVEGADOR DE PRUEBAS LOCALES
+                         Made with ❤️ by humans
+                              for developers

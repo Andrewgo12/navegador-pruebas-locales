@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navegador de Pruebas Locales</title>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/browser.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            background: #1e1e1e;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 10001;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .notification.success {
+            background: #4caf50;
+        }
+        
+        .notification.error {
+            background: #f44336;
+        }
+        
+        .notification.warning {
+            background: #ff9800;
+        }
+        
+        .notification.info {
+            background: #2196f3;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Página de inicio personalizada */
+        .start-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d30 100%);
+            color: #d4d4d4;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .start-page-logo {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+        
+        .start-page h1 {
+            font-size: 32px;
+            font-weight: 300;
+            margin: 0 0 16px 0;
+            color: #ffffff;
+        }
+        
+        .start-page p {
+            font-size: 16px;
+            margin: 0 0 40px 0;
+            opacity: 0.8;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .quick-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .quick-action:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #007acc;
+            transform: translateY(-2px);
+        }
+        
+        .quick-action-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            opacity: 0.8;
+        }
+        
+        .quick-action h3 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .quick-action p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.7;
+            line-height: 1.4;
+        }
+        
+        .recent-files {
+            margin-top: 40px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .recent-files h2 {
+            font-size: 20px;
+            font-weight: 500;
+            margin: 0 0 20px 0;
+            color: #ffffff;
+        }
+        
+        .recent-file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .recent-file {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .recent-file:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .recent-file-icon {
+            font-size: 16px;
+            margin-right: 12px;
+            opacity: 0.6;
+        }
+        
+        .recent-file-info {
+            flex: 1;
+        }
+        
+        .recent-file-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        
+        .recent-file-path {
+            font-size: 12px;
+            opacity: 0.6;
+            font-family: 'Consolas', monospace;
+        }
+        
+        .recent-file-time {
+            font-size: 12px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="browser-container"></div>
+
+    <!-- Scripts -->
+    <script type="module" src="components/browser.js"></script>
+    <script type="module">
+        // Importar funciones de Tauri
+        import { invoke } from '@tauri-apps/api/core';
+        
+        // Variables globales
+        let localBrowser = null;
+        
+        // Sistema de notificaciones simple
+        window.notificationManager = {
+            show: function(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                // Auto-remove después de 5 segundos
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 5000);
+                
+                // Permitir cerrar haciendo clic
+                notification.addEventListener('click', () => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                });
+            }
+        };
+        
+        // Crear página de inicio personalizada
+        function createStartPage() {
+            return `
+                <div class="start-page">
+                    <div class="start-page-logo">🌐</div>
+                    <h1>Navegador de Pruebas Locales</h1>
+                    <p>
+                        Navega de forma segura por archivos locales y servidores de desarrollo.
+                        Solo se permite acceso a localhost y archivos del sistema local.
+                    </p>
+                    
+                    <div class="quick-actions">
+                        <div class="quick-action" onclick="openFilePicker()">
+                            <div class="quick-action-icon">📁</div>
+                            <h3>Abrir Archivo</h3>
+                            <p>Selecciona un archivo HTML, TXT o JSON para visualizar</p>
+                        </div>
+                        
+                        <div class="quick-action" onclick="navigateToLocalhost()">
+                            <div class="quick-action-icon">🖥️</div>
+                            <h3>Servidor Local</h3>
+                            <p>Conectar a un servidor de desarrollo en localhost</p>
+                        </div>
+                        
+                        <div class="quick-action" onclick="openLogViewer()">
+                            <div class="quick-action-icon">📋</div>
+                            <h3>Visor de Logs</h3>
+                            <p>Ver logs del sistema y debugging</p>
+                        </div>
+                        
+                        <div class="quick-action" onclick="openSettings()">
+                            <div class="quick-action-icon">⚙️</div>
+                            <h3>Configuración</h3>
+                            <p>Ajustar configuración del navegador</p>
+                        </div>
+                    </div>
+                    
+                    <div class="recent-files">
+                        <h2>Archivos Recientes</h2>
+                        <div class="recent-file-list" id="recent-files-list">
+                            <div class="recent-file">
+                                <div class="recent-file-icon">📄</div>
+                                <div class="recent-file-info">
+                                    <div class="recent-file-name">index.html</div>
+                                    <div class="recent-file-path">C:\\Users\\Usuario\\Documents\\proyecto\\index.html</div>
+                                </div>
+                                <div class="recent-file-time">Hace 2 horas</div>
+                            </div>
+                            
+                            <div class="recent-file">
+                                <div class="recent-file-icon">🌐</div>
+                                <div class="recent-file-info">
+                                    <div class="recent-file-name">Servidor de desarrollo</div>
+                                    <div class="recent-file-path">http://localhost:3000</div>
+                                </div>
+                                <div class="recent-file-time">Ayer</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Funciones de acciones rápidas
+        window.openFilePicker = function() {
+            if (localBrowser) {
+                localBrowser.showFilePicker();
+            }
+        };
+        
+        window.navigateToLocalhost = function() {
+            const url = prompt('Ingresa la URL del servidor local:', 'http://localhost:3000');
+            if (url && localBrowser) {
+                localBrowser.navigateToUrl(url);
+            }
+        };
+        
+        window.openLogViewer = function() {
+            window.open('log-viewer.html', '_blank');
+        };
+        
+        window.openSettings = function() {
+            window.notificationManager.show('Configuración próximamente disponible', 'info');
+        };
+        
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // Crear página de inicio y establecerla como contenido inicial
+                const startPageContent = createStartPage();
+                
+                // Inicializar navegador
+                localBrowser = new LocalBrowser('browser-container', {
+                    maxTabs: 10,
+                    defaultUrl: 'about:blank',
+                    showDevTools: false,
+                    enableJavaScript: true
+                });
+                
+                // Exponer globalmente
+                window.localBrowser = localBrowser;
+                
+                console.log('Navegador de Pruebas Locales inicializado correctamente');
+                window.notificationManager.show('Navegador listo para usar', 'success');
+                
+                // Mostrar página de inicio en la primera pestaña
+                setTimeout(() => {
+                    const contentArea = document.getElementById('content-area');
+                    if (contentArea) {
+                        contentArea.innerHTML = startPageContent;
+                    }
+                }, 500);
+                
+            } catch (error) {
+                console.error('Error inicializando navegador:', error);
+                window.notificationManager.show('Error inicializando navegador', 'error');
+            }
+        });
+        
+        // Manejar clics fuera de los menús contextuales
+        document.addEventListener('click', function(e) {
+            const contextMenus = document.querySelectorAll('.context-menu');
+            contextMenus.forEach(menu => {
+                if (!menu.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        });
+        
+        // Función para volver al navegador principal
+        window.goBack = function() {
+            window.history.back();
+        };
+        
+        // Exponer funciones globalmente
+        window.showNotification = window.notificationManager.show;
+    </script>
+</body>
+</html>

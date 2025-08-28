@@ -1,0 +1,50 @@
+User-agent: *
+Disallow: /
+
+# Navegador de Pruebas Locales
+# Esta aplicación está diseñada solo para uso local
+# No debe ser indexada por motores de búsqueda
+
+# Bloquear todos los bots
+User-agent: Googlebot
+Disallow: /
+
+User-agent: Bingbot
+Disallow: /
+
+User-agent: Slurp
+Disallow: /
+
+User-agent: DuckDuckBot
+Disallow: /
+
+User-agent: Baiduspider
+Disallow: /
+
+User-agent: YandexBot
+Disallow: /
+
+User-agent: facebookexternalhit
+Disallow: /
+
+User-agent: Twitterbot
+Disallow: /
+
+User-agent: LinkedInBot
+Disallow: /
+
+User-agent: WhatsApp
+Disallow: /
+
+User-agent: Applebot
+Disallow: /
+
+# Sitemap (no aplicable para aplicación local)
+# Sitemap: 
+
+# Crawl-delay para todos los bots
+Crawl-delay: 86400
+
+# Información adicional
+# Esta aplicación es solo para desarrollo local
+# No contiene contenido público indexable

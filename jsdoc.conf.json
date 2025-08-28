@@ -1,0 +1,36 @@
+{
+  "source": {
+    "include": [
+      "./src/scripts/",
+      "./README.md"
+    ],
+    "includePattern": "\\.(js|jsx)$",
+    "exclude": [
+      "./node_modules/",
+      "./src-tauri/",
+      "./dist/",
+      "./tests/"
+    ],
+    "excludePattern": "\\.test\\.(js|jsx)$"
+  },
+  "opts": {
+    "destination": "./docs/js/",
+    "recurse": true,
+    "readme": "./README.md"
+  },
+  "plugins": [
+    "plugins/markdown"
+  ],
+  "templates": {
+    "cleverLinks": false,
+    "monospaceLinks": false
+  },
+  "metadata": {
+    "title": "Navegador de Pruebas Locales - Documentación JavaScript",
+    "version": "1.0.0"
+  },
+  "tags": {
+    "allowUnknownTags": true,
+    "dictionaries": ["jsdoc", "closure"]
+  }
+}

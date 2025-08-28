@@ -1,0 +1,139 @@
+{
+  "name": "navegador-pruebas-locales",
+  "version": "1.0.0",
+  "description": "Navegador seguro para desarrollo local y bases de datos - Versión completa funcional",
+  "main": "src/index.html",
+  "private": true,
+  "author": "Navegador Team <team@navegador-local.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/navegador-team/navegador-pruebas-locales",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/navegador-team/navegador-pruebas-locales.git"
+  },
+  "bugs": {
+    "url": "https://github.com/navegador-team/navegador-pruebas-locales/issues"
+  },
+  "keywords": [
+    "browser",
+    "database",
+    "local",
+    "security",
+    "development",
+    "tauri",
+    "rust",
+    "sqlite",
+    "postgresql",
+    "mysql"
+  ],
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "node scripts/build-universal.js --release",
+    "build:debug": "node scripts/build-universal.js",
+    "build:installer": "node scripts/build-universal.js --release --installer",
+    "build:windows": "powershell -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -BuildType release",
+    "build:macos": "bash scripts/build-macos.sh --type release --dmg",
+    "build:linux": "bash scripts/build-linux.sh --type release --appimage",
+    "test": "npm run test:unit && npm run test:backend",
+    "test:unit": "jest",
+    "test:frontend": "jest",
+    "test:backend": "cd src-tauri && cargo test",
+    "test:integration": "cd src-tauri && cargo test --test functional_tests",
+    "test:performance": "cd src-tauri && cargo bench",
+    "lint": "npm run lint:js && npm run lint:rust",
+    "lint:js": "eslint src/scripts/**/*.js",
+    "lint:rust": "cd src-tauri && cargo clippy -- -D warnings",
+    "format": "npm run format:js && npm run format:rust",
+    "format:js": "prettier --write src/scripts/**/*.js",
+    "format:rust": "cd src-tauri && cargo fmt",
+    "clean": "node scripts/clean.js",
+    "setup": "node scripts/setup.js",
+    "docs": "npm run docs:js && npm run docs:rust",
+    "docs:js": "jsdoc -c jsdoc.conf.json",
+    "docs:rust": "cd src-tauri && cargo doc --no-deps",
+    "security:audit": "npm audit && cd src-tauri && cargo audit",
+    "security:check": "npm run security:audit && npm run lint",
+    "release": "npm run clean && npm run test && npm run build:installer",
+    "start": "npm run dev",
+    "tauri": "tauri",
+    "serve": "http-server src -p 3000 -c-1",
+    "validate": "npm run lint && npm run test && echo '✅ Validación completa exitosa'"
+  },
+  "devDependencies": {
+    "@tauri-apps/api": "^1.5.0",
+    "@tauri-apps/cli": "^1.5.0",
+    "cross-env": "^7.0.3",
+    "eslint": "^8.50.0",
+    "http-server": "^14.1.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^30.1.1",
+    "jest-junit": "^16.0.0",
+    "jsdoc": "^4.0.0",
+    "prettier": "^3.0.0",
+    "rimraf": "^5.0.0"
+  },
+  "dependencies": {
+    "uuid": "^9.0.0"
+  },
+  "tauri": {
+    "build": {
+      "beforeDevCommand": "",
+      "beforeBuildCommand": "",
+      "devPath": "../src",
+      "distDir": "../src"
+    }
+  },
+  "eslintConfig": {
+    "env": {
+      "browser": true,
+      "es2021": true,
+      "node": true
+    },
+    "extends": [
+      "eslint:recommended"
+    ],
+    "parserOptions": {
+      "ecmaVersion": 2021,
+      "sourceType": "module"
+    },
+    "rules": {
+      "no-unused-vars": "warn",
+      "no-console": "off",
+      "prefer-const": "error",
+      "no-var": "error"
+    },
+    "globals": {
+      "__TAURI__": "readonly"
+    }
+  },
+  "prettier": {
+    "semi": true,
+    "trailingComma": "es5",
+    "singleQuote": true,
+    "printWidth": 100,
+    "tabWidth": 2,
+    "useTabs": false
+  },
+  "browserslist": [
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ],
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/navegador-team"
+  },
+  "os": [
+    "win32",
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ]
+}

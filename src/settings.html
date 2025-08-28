@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración - Navegador de Pruebas Locales</title>
+    <link rel="stylesheet" href="styles/browser.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color, #555);
+        }
+
+        .settings-section {
+            background: var(--bg-secondary, #2d2d2d);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color, #555);
+        }
+
+        .settings-section h3 {
+            margin: 0 0 15px 0;
+            color: var(--accent-color, #007acc);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color, #444);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            flex: 1;
+        }
+
+        .setting-description {
+            font-size: 12px;
+            color: var(--text-secondary, #ccc);
+            margin-top: 4px;
+        }
+
+        .setting-control {
+            min-width: 200px;
+            text-align: right;
+        }
+
+        .setting-control select,
+        .setting-control input {
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #fff);
+            border: 1px solid var(--border-color, #555);
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .setting-control button {
+            background: var(--accent-color, #007acc);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .setting-control button:hover {
+            background: var(--accent-hover, #0056b3);
+            transform: translateY(-1px);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-color, #007acc);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(26px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: var(--bg-tertiary, #3d3d3d);
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-color, #007acc);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary, #ccc);
+            margin-top: 4px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-color, #007acc);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #fff);
+            border: 1px solid var(--border-color, #555);
+        }
+
+        .btn-danger {
+            background: var(--error-color, #ff6b6b);
+            color: white;
+        }
+
+        .action-buttons button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <div class="settings-header">
+            <h1>⚙️ Configuración del Navegador</h1>
+        </div>
+
+        <!-- Configuración General -->
+        <div class="settings-section">
+            <h3>🌐 General</h3>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Página de inicio</div>
+                    <div class="setting-description">URL que se carga al abrir una nueva pestaña</div>
+                </div>
+                <div class="setting-control">
+                    <select id="homepageSetting">
+                        <option value="welcome">Página de bienvenida</option>
+                        <option value="blank">Página en blanco</option>
+                        <option value="custom">URL personalizada</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Nivel de zoom predeterminado</div>
+                    <div class="setting-description">Zoom aplicado a las páginas web</div>
+                </div>
+                <div class="setting-control">
+                    <input type="range" id="defaultZoom" min="25" max="500" value="100" step="25">
+                    <span id="zoomValue">100%</span>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Modo incógnito por defecto</div>
+                    <div class="setting-description">Activar modo privado automáticamente</div>
+                </div>
+                <div class="setting-control">
+                    <div class="toggle-switch" id="incognitoToggle"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuración de Seguridad -->
+        <div class="settings-section">
+            <h3>🔒 Seguridad</h3>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Nivel de seguridad</div>
+                    <div class="setting-description">Controla qué URLs y contenido se permite cargar</div>
+                </div>
+                <div class="setting-control">
+                    <select id="securityLevel">
+                        <option value="strict">Estricto (solo localhost)</option>
+                        <option value="moderate">Moderado (localhost + IPs locales)</option>
+                        <option value="permissive">Permisivo (todas las URLs)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Bloquear contenido mixto</div>
+                    <div class="setting-description">Bloquear HTTP en páginas HTTPS</div>
+                </div>
+                <div class="setting-control">
+                    <div class="toggle-switch active" id="blockMixedContent"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Validar certificados SSL</div>
+                    <div class="setting-description">Verificar certificados de seguridad</div>
+                </div>
+                <div class="setting-control">
+                    <div class="toggle-switch active" id="validateSSL"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuración de Desarrollo -->
+        <div class="settings-section">
+            <h3>🛠️ Desarrollo</h3>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>DevTools automáticas</div>
+                    <div class="setting-description">Abrir DevTools automáticamente en nuevas pestañas</div>
+                </div>
+                <div class="setting-control">
+                    <div class="toggle-switch" id="autoDevTools"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Hot reload</div>
+                    <div class="setting-description">Recargar automáticamente cuando cambien los archivos</div>
+                </div>
+                <div class="setting-control">
+                    <div class="toggle-switch" id="hotReload"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Logs detallados</div>
+                    <div class="setting-description">Mostrar información detallada en la consola</div>
+                </div>
+                <div class="setting-control">
+                    <div class="toggle-switch active" id="verboseLogs"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuración de Rendimiento -->
+        <div class="settings-section">
+            <h3>⚡ Rendimiento</h3>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Cache de recursos</div>
+                    <div class="setting-description">Cachear archivos para carga más rápida</div>
+                </div>
+                <div class="setting-control">
+                    <div class="toggle-switch active" id="resourceCache"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Precarga de páginas</div>
+                    <div class="setting-description">Precargar páginas enlazadas</div>
+                </div>
+                <div class="setting-control">
+                    <div class="toggle-switch" id="preloadPages"></div>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>Límite de memoria</div>
+                    <div class="setting-description">Límite de memoria para el navegador (MB)</div>
+                </div>
+                <div class="setting-control">
+                    <input type="number" id="memoryLimit" value="512" min="128" max="2048" step="128">
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas del Sistema -->
+        <div class="settings-section">
+            <h3>📊 Estadísticas</h3>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="tabsCount">1</div>
+                    <div class="stat-label">Pestañas abiertas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="memoryUsage">0</div>
+                    <div class="stat-label">Memoria (MB)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="cacheSize">0</div>
+                    <div class="stat-label">Cache (MB)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="uptime">0</div>
+                    <div class="stat-label">Tiempo activo</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="settings-section">
+            <h3>🔧 Acciones</h3>
+            
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="saveSettings()">💾 Guardar Configuración</button>
+                <button class="btn-secondary" onclick="resetSettings()">🔄 Restaurar Valores</button>
+                <button class="btn-secondary" onclick="exportSettings()">📤 Exportar</button>
+                <button class="btn-danger" onclick="clearAllData()">🗑️ Limpiar Datos</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Funciones de configuración
+        function saveSettings() {
+            const settings = {
+                homepage: document.getElementById('homepageSetting').value,
+                defaultZoom: document.getElementById('defaultZoom').value,
+                incognito: document.getElementById('incognitoToggle').classList.contains('active'),
+                securityLevel: document.getElementById('securityLevel').value,
+                blockMixedContent: document.getElementById('blockMixedContent').classList.contains('active'),
+                validateSSL: document.getElementById('validateSSL').classList.contains('active'),
+                autoDevTools: document.getElementById('autoDevTools').classList.contains('active'),
+                hotReload: document.getElementById('hotReload').classList.contains('active'),
+                verboseLogs: document.getElementById('verboseLogs').classList.contains('active'),
+                resourceCache: document.getElementById('resourceCache').classList.contains('active'),
+                preloadPages: document.getElementById('preloadPages').classList.contains('active'),
+                memoryLimit: document.getElementById('memoryLimit').value
+            };
+
+            localStorage.setItem('browserSettings', JSON.stringify(settings));
+            
+            // Notificar al navegador principal si está disponible
+            if (window.parent && window.parent.nativeBrowser) {
+                window.parent.nativeBrowser.updateStatus('✅ Configuración guardada');
+                window.parent.nativeBrowser.settings = settings;
+            }
+            
+            showNotification('✅ Configuración guardada correctamente');
+        }
+
+        function resetSettings() {
+            if (confirm('¿Estás seguro de que quieres restaurar la configuración por defecto?')) {
+                localStorage.removeItem('browserSettings');
+                location.reload();
+                showNotification('🔄 Configuración restaurada');
+            }
+        }
+
+        function exportSettings() {
+            const settings = JSON.parse(localStorage.getItem('browserSettings') || '{}');
+            const blob = new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'browser-settings.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('📤 Configuración exportada');
+        }
+
+        function clearAllData() {
+            if (confirm('¿Estás seguro? Esto eliminará todos los datos del navegador.')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                if ('caches' in window) {
+                    caches.keys().then(names => {
+                        names.forEach(name => caches.delete(name));
+                    });
+                }
+                
+                showNotification('🗑️ Todos los datos eliminados');
+                setTimeout(() => location.reload(), 1000);
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--accent-color, #007acc);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 6px;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Configurar toggles
+        document.addEventListener('DOMContentLoaded', () => {
+            // Cargar configuración guardada
+            const savedSettings = JSON.parse(localStorage.getItem('browserSettings') || '{}');
+            
+            // Aplicar configuración guardada
+            if (savedSettings.homepage) {
+                document.getElementById('homepageSetting').value = savedSettings.homepage;
+            }
+            if (savedSettings.defaultZoom) {
+                document.getElementById('defaultZoom').value = savedSettings.defaultZoom;
+                document.getElementById('zoomValue').textContent = savedSettings.defaultZoom + '%';
+            }
+            if (savedSettings.securityLevel) {
+                document.getElementById('securityLevel').value = savedSettings.securityLevel;
+            }
+            if (savedSettings.memoryLimit) {
+                document.getElementById('memoryLimit').value = savedSettings.memoryLimit;
+            }
+
+            // Configurar toggles
+            const toggles = ['incognitoToggle', 'blockMixedContent', 'validateSSL', 'autoDevTools', 'hotReload', 'verboseLogs', 'resourceCache', 'preloadPages'];
+            toggles.forEach(toggleId => {
+                const toggle = document.getElementById(toggleId);
+                if (toggle) {
+                    if (savedSettings[toggleId.replace('Toggle', '')]) {
+                        toggle.classList.add('active');
+                    }
+                    
+                    toggle.addEventListener('click', () => {
+                        toggle.classList.toggle('active');
+                    });
+                }
+            });
+
+            // Configurar slider de zoom
+            const zoomSlider = document.getElementById('defaultZoom');
+            const zoomValue = document.getElementById('zoomValue');
+            
+            zoomSlider.addEventListener('input', (e) => {
+                zoomValue.textContent = e.target.value + '%';
+            });
+
+            // Actualizar estadísticas
+            updateStats();
+            setInterval(updateStats, 5000);
+        });
+
+        function updateStats() {
+            // Actualizar estadísticas en tiempo real
+            if (window.parent && window.parent.nativeBrowser) {
+                const browser = window.parent.nativeBrowser;
+                
+                document.getElementById('tabsCount').textContent = browser.tabs.size;
+                
+                if (performance.memory) {
+                    const memoryMB = (performance.memory.usedJSHeapSize / 1024 / 1024).toFixed(1);
+                    document.getElementById('memoryUsage').textContent = memoryMB;
+                }
+                
+                // Calcular tiempo activo
+                const startTime = browser.startTime || Date.now();
+                const uptime = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(uptime / 60);
+                const seconds = uptime % 60;
+                document.getElementById('uptime').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+    </script>
+</body>
+</html>

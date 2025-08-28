@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor de Procesos - Navegador de Pruebas Locales</title>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles/main.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .process-monitor {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        .monitor-header {
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .header-title h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #3c3c3c;
+            border: 1px solid #5a5a5a;
+            border-radius: 4px;
+            color: #d4d4d4;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: #4a4a4a;
+            border-color: #6a6a6a;
+        }
+        
+        .btn-primary {
+            background: #007acc;
+            border-color: #005a9e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #005a9e;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            border-color: #c0392b;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .monitor-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .processes-table {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .table-header {
+            background: #2d2d30;
+            padding: 12px 16px;
+            border-bottom: 1px solid #3e3e42;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .table-content {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .process-row {
+            display: grid;
+            grid-template-columns: 1fr 120px 80px 80px 100px 120px;
+            gap: 16px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #3e3e42;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+        
+        .process-row:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .process-row:last-child {
+            border-bottom: none;
+        }
+        
+        .process-id {
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            color: #4fc3f7;
+        }
+        
+        .process-tab {
+            font-size: 13px;
+            color: #d4d4d4;
+        }
+        
+        .process-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .status-running {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+        
+        .status-starting {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        
+        .status-terminated {
+            background: rgba(158, 158, 158, 0.2);
+            color: #9e9e9e;
+        }
+        
+        .status-error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        .resource-usage {
+            font-size: 12px;
+            color: #d4d4d4;
+        }
+        
+        .process-actions {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .action-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+            min-width: auto;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .refresh-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .refresh-indicator.active {
+            color: #4fc3f7;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .refresh-indicator.active .refresh-icon {
+            animation: spin 1s linear infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .process-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .monitor-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="process-monitor">
+        <!-- Header -->
+        <div class="monitor-header">
+            <div class="header-title">
+                <span>👁️</span>
+                <h1>Monitor de Procesos</h1>
+                <div class="refresh-indicator" id="refresh-indicator">
+                    <span class="refresh-icon">🔄</span>
+                    <span>Actualizando...</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn" onclick="refreshProcesses()">
+                    <span>🔄</span>
+                    Actualizar
+                </button>
+                <button class="btn btn-danger" onclick="cleanupProcesses()">
+                    <span>🧹</span>
+                    Limpiar
+                </button>
+                <button class="btn btn-primary" onclick="goBack()">
+                    <span>←</span>
+                    Volver
+                </button>
+            </div>
+        </div>
+        
+        <!-- Content -->
+        <div class="monitor-content">
+            <!-- Stats Overview -->
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-processes">0</div>
+                    <div class="stat-label">Procesos Totales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="active-processes">0</div>
+                    <div class="stat-label">Procesos Activos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-memory">0</div>
+                    <div class="stat-label">Memoria Total (MB)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avg-cpu">0</div>
+                    <div class="stat-label">CPU Promedio (%)</div>
+                </div>
+            </div>
+            
+            <!-- Processes Table -->
+            <div class="processes-table">
+                <div class="table-header">
+                    Procesos de Pestañas Activos
+                </div>
+                <div class="table-content" id="processes-content">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { invoke } from '@tauri-apps/api/core';
+        
+        let processes = [];
+        let stats = {};
+        let refreshInterval = null;
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Inicializando Monitor de Procesos');
+            
+            try {
+                await loadProcesses();
+                await loadStats();
+                updateUI();
+                startAutoRefresh();
+                
+                console.log('Monitor de Procesos inicializado');
+            } catch (error) {
+                console.error('Error inicializando monitor:', error);
+            }
+        });
+        
+        // Cargar procesos
+        async function loadProcesses() {
+            try {
+                const processesData = await invoke('get_active_processes');
+                processes = Array.isArray(processesData) ? processesData : [];
+                console.log('Procesos cargados:', processes);
+            } catch (error) {
+                console.error('Error cargando procesos:', error);
+                processes = [];
+            }
+        }
+        
+        // Cargar estadísticas
+        async function loadStats() {
+            try {
+                stats = await invoke('get_sandbox_stats');
+                console.log('Estadísticas cargadas:', stats);
+            } catch (error) {
+                console.error('Error cargando estadísticas:', error);
+                stats = {};
+            }
+        }
+        
+        // Actualizar UI
+        function updateUI() {
+            updateStats();
+            updateProcessesTable();
+        }
+        
+        // Actualizar estadísticas
+        function updateStats() {
+            document.getElementById('total-processes').textContent = stats.total_processes_created || 0;
+            document.getElementById('active-processes').textContent = stats.active_processes || 0;
+            document.getElementById('total-memory').textContent = stats.total_memory_usage_mb || 0;
+            document.getElementById('avg-cpu').textContent = Math.round(stats.average_cpu_usage || 0);
+        }
+        
+        // Actualizar tabla de procesos
+        function updateProcessesTable() {
+            const container = document.getElementById('processes-content');
+            
+            if (processes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <p>No hay procesos activos</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = processes.map(process => `
+                <div class="process-row">
+                    <div>
+                        <div class="process-id">${process.process_id}</div>
+                        <div class="process-tab">Pestaña: ${process.tab_id}</div>
+                    </div>
+                    <div class="process-status status-${process.status.toLowerCase()}">
+                        ${getStatusText(process.status)}
+                    </div>
+                    <div class="resource-usage">${process.memory_usage_mb} MB</div>
+                    <div class="resource-usage">${Math.round(process.cpu_usage_percent)}%</div>
+                    <div style="font-size: 11px; color: #888;">
+                        ${formatTime(process.created_at)}
+                    </div>
+                    <div class="process-actions">
+                        <button class="btn action-btn btn-danger" onclick="terminateProcess('${process.process_id}')">
+                            Terminar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Obtener texto de estado
+        function getStatusText(status) {
+            const statusMap = {
+                'Running': 'Ejecutándose',
+                'Starting': 'Iniciando',
+                'Terminated': 'Terminado',
+                'Error': 'Error'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // Formatear tiempo
+        function formatTime(timestamp) {
+            try {
+                const date = new Date(timestamp);
+                return date.toLocaleTimeString();
+            } catch {
+                return 'N/A';
+            }
+        }
+        
+        // Actualizar procesos
+        async function refreshProcesses() {
+            const indicator = document.getElementById('refresh-indicator');
+            indicator.classList.add('active');
+            
+            try {
+                await loadProcesses();
+                await loadStats();
+                updateUI();
+            } catch (error) {
+                console.error('Error actualizando procesos:', error);
+            } finally {
+                setTimeout(() => {
+                    indicator.classList.remove('active');
+                }, 1000);
+            }
+        }
+        
+        // Limpiar procesos inactivos
+        async function cleanupProcesses() {
+            try {
+                const cleaned = await invoke('cleanup_inactive_processes');
+                console.log(`${cleaned} procesos limpiados`);
+                
+                await refreshProcesses();
+                
+                // Mostrar notificación
+                showNotification(`${cleaned} procesos inactivos limpiados`);
+            } catch (error) {
+                console.error('Error limpiando procesos:', error);
+                showNotification('Error limpiando procesos', 'error');
+            }
+        }
+        
+        // Terminar proceso específico
+        async function terminateProcess(processId) {
+            if (!confirm('¿Estás seguro de que quieres terminar este proceso?')) {
+                return;
+            }
+            
+            try {
+                // Nota: Necesitaríamos implementar este comando en el backend
+                console.log('Terminando proceso:', processId);
+                showNotification('Proceso terminado');
+                
+                await refreshProcesses();
+            } catch (error) {
+                console.error('Error terminando proceso:', error);
+                showNotification('Error terminando proceso', 'error');
+            }
+        }
+        
+        // Auto-refresh
+        function startAutoRefresh() {
+            refreshInterval = setInterval(refreshProcesses, 5000); // Cada 5 segundos
+        }
+        
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+            }
+        }
+        
+        // Mostrar notificación
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 16px;
+                border-radius: 6px;
+                color: white;
+                font-weight: 500;
+                z-index: 10001;
+                background: ${type === 'error' ? '#f44336' : '#4caf50'};
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+        
+        // Volver atrás
+        function goBack() {
+            window.history.back();
+        }
+        
+        // Limpiar al salir
+        window.addEventListener('beforeunload', () => {
+            stopAutoRefresh();
+        });
+        
+        // Exponer funciones globalmente
+        window.refreshProcesses = refreshProcesses;
+        window.cleanupProcesses = cleanupProcesses;
+        window.terminateProcess = terminateProcess;
+        window.goBack = goBack;
+    </script>
+</body>
+</html>

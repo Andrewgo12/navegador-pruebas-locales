@@ -1,0 +1,327 @@
+/* Temas del Navegador Profesional */
+
+/* Variables CSS por defecto */
+:root {
+    /* Colores principales */
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --bg-tertiary: #3d3d3d;
+    --bg-hover: #4d4d4d;
+    --bg-active: #5d5d5d;
+    
+    /* Colores de texto */
+    --text-primary: #ffffff;
+    --text-secondary: #cccccc;
+    --text-tertiary: #999999;
+    --text-disabled: #666666;
+    
+    /* Colores de acento */
+    --accent-color: #007acc;
+    --accent-hover: #0066aa;
+    --accent-active: #005588;
+    
+    /* Colores de estado */
+    --success-color: #51cf66;
+    --warning-color: #ffd93d;
+    --error-color: #ff6b6b;
+    --info-color: #54a0ff;
+    
+    /* Colores de borde */
+    --border-color: #555555;
+    --border-light: #666666;
+    --border-dark: #444444;
+    
+    /* Sombras */
+    --shadow-small: 0 2px 4px rgba(0, 0, 0, 0.3);
+    --shadow-medium: 0 4px 8px rgba(0, 0, 0, 0.3);
+    --shadow-large: 0 8px 16px rgba(0, 0, 0, 0.3);
+    
+    /* Transiciones */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+    
+    /* Bordes redondeados */
+    --border-radius-small: 4px;
+    --border-radius-normal: 6px;
+    --border-radius-large: 8px;
+    --border-radius-xl: 12px;
+    
+    /* Espaciado */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 24px;
+    --spacing-xxl: 32px;
+    
+    /* Fuentes */
+    --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-size-xs: 11px;
+    --font-size-sm: 12px;
+    --font-size-md: 14px;
+    --font-size-lg: 16px;
+    --font-size-xl: 18px;
+    --font-size-xxl: 24px;
+}
+
+/* Tema Claro */
+[data-theme="light"] {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f5;
+    --bg-tertiary: #e5e5e5;
+    --bg-hover: #d5d5d5;
+    --bg-active: #c5c5c5;
+    
+    --text-primary: #000000;
+    --text-secondary: #333333;
+    --text-tertiary: #666666;
+    --text-disabled: #999999;
+    
+    --border-color: #cccccc;
+    --border-light: #dddddd;
+    --border-dark: #bbbbbb;
+    
+    --shadow-small: 0 2px 4px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 8px rgba(0, 0, 0, 0.1);
+    --shadow-large: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Tema Azul */
+[data-theme="blue"] {
+    --bg-primary: #0f1419;
+    --bg-secondary: #1e2328;
+    --bg-tertiary: #2d3238;
+    --accent-color: #54a0ff;
+    --accent-hover: #4488dd;
+    --accent-active: #3377bb;
+}
+
+/* Tema Verde */
+[data-theme="green"] {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --accent-color: #51cf66;
+    --accent-hover: #40c057;
+    --accent-active: #37b24d;
+}
+
+/* Tema Púrpura */
+[data-theme="purple"] {
+    --bg-primary: #1a0d1a;
+    --bg-secondary: #2d1b2d;
+    --bg-tertiary: #3d2b3d;
+    --accent-color: #9775fa;
+    --accent-hover: #845ef7;
+    --accent-active: #7048e8;
+}
+
+/* Tema Rojo */
+[data-theme="red"] {
+    --bg-primary: #1a0d0d;
+    --bg-secondary: #2d1b1b;
+    --bg-tertiary: #3d2b2b;
+    --accent-color: #ff6b6b;
+    --accent-hover: #ff5252;
+    --accent-active: #f03e3e;
+}
+
+/* Tema Cyberpunk */
+[data-theme="cyberpunk"] {
+    --bg-primary: #0a0a0a;
+    --bg-secondary: #1a1a2e;
+    --bg-tertiary: #16213e;
+    --accent-color: #00ff9f;
+    --accent-hover: #00e68a;
+    --accent-active: #00cc75;
+    --text-primary: #00ff9f;
+    --text-secondary: #0eaaa7;
+    --border-color: #00ff9f;
+}
+
+/* Tema Dracula */
+[data-theme="dracula"] {
+    --bg-primary: #282a36;
+    --bg-secondary: #44475a;
+    --bg-tertiary: #6272a4;
+    --accent-color: #bd93f9;
+    --accent-hover: #a881e6;
+    --accent-active: #9370db;
+    --text-primary: #f8f8f2;
+    --text-secondary: #6272a4;
+    --success-color: #50fa7b;
+    --warning-color: #f1fa8c;
+    --error-color: #ff5555;
+}
+
+/* Tema Monokai */
+[data-theme="monokai"] {
+    --bg-primary: #272822;
+    --bg-secondary: #3e3d32;
+    --bg-tertiary: #49483e;
+    --accent-color: #a6e22e;
+    --accent-hover: #95d11f;
+    --accent-active: #84c010;
+    --text-primary: #f8f8f2;
+    --text-secondary: #75715e;
+    --warning-color: #e6db74;
+    --error-color: #f92672;
+}
+
+/* Tema Solarized Dark */
+[data-theme="solarized-dark"] {
+    --bg-primary: #002b36;
+    --bg-secondary: #073642;
+    --bg-tertiary: #586e75;
+    --accent-color: #268bd2;
+    --accent-hover: #2176c7;
+    --accent-active: #1c61bc;
+    --text-primary: #839496;
+    --text-secondary: #657b83;
+    --success-color: #859900;
+    --warning-color: #b58900;
+    --error-color: #dc322f;
+}
+
+/* Tema Solarized Light */
+[data-theme="solarized-light"] {
+    --bg-primary: #fdf6e3;
+    --bg-secondary: #eee8d5;
+    --bg-tertiary: #93a1a1;
+    --accent-color: #268bd2;
+    --accent-hover: #2176c7;
+    --accent-active: #1c61bc;
+    --text-primary: #657b83;
+    --text-secondary: #839496;
+    --success-color: #859900;
+    --warning-color: #b58900;
+    --error-color: #dc322f;
+}
+
+/* Tema Nord */
+[data-theme="nord"] {
+    --bg-primary: #2e3440;
+    --bg-secondary: #3b4252;
+    --bg-tertiary: #434c5e;
+    --accent-color: #5e81ac;
+    --accent-hover: #4c7299;
+    --accent-active: #3a6386;
+    --text-primary: #eceff4;
+    --text-secondary: #d8dee9;
+    --success-color: #a3be8c;
+    --warning-color: #ebcb8b;
+    --error-color: #bf616a;
+}
+
+/* Tema Gruvbox */
+[data-theme="gruvbox"] {
+    --bg-primary: #282828;
+    --bg-secondary: #3c3836;
+    --bg-tertiary: #504945;
+    --accent-color: #fabd2f;
+    --accent-hover: #d79921;
+    --accent-active: #b57614;
+    --text-primary: #ebdbb2;
+    --text-secondary: #d5c4a1;
+    --success-color: #b8bb26;
+    --warning-color: #fabd2f;
+    --error-color: #fb4934;
+}
+
+/* Configuración de densidad */
+[data-density="compact"] {
+    --spacing-xs: 2px;
+    --spacing-sm: 4px;
+    --spacing-md: 6px;
+    --spacing-lg: 8px;
+    --spacing-xl: 12px;
+    --spacing-xxl: 16px;
+    
+    --font-size-xs: 10px;
+    --font-size-sm: 11px;
+    --font-size-md: 12px;
+    --font-size-lg: 14px;
+    --font-size-xl: 16px;
+    --font-size-xxl: 20px;
+}
+
+[data-density="comfortable"] {
+    --spacing-xs: 6px;
+    --spacing-sm: 12px;
+    --spacing-md: 18px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    --spacing-xxl: 40px;
+    
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 18px;
+    --font-size-xl: 20px;
+    --font-size-xxl: 28px;
+}
+
+/* Configuración de tamaño de fuente */
+[data-font-size="small"] {
+    --font-size-xs: 10px;
+    --font-size-sm: 11px;
+    --font-size-md: 12px;
+    --font-size-lg: 14px;
+    --font-size-xl: 16px;
+    --font-size-xxl: 20px;
+}
+
+[data-font-size="large"] {
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 18px;
+    --font-size-xl: 20px;
+    --font-size-xxl: 28px;
+}
+
+[data-font-size="extra-large"] {
+    --font-size-xs: 14px;
+    --font-size-sm: 16px;
+    --font-size-md: 18px;
+    --font-size-lg: 20px;
+    --font-size-xl: 24px;
+    --font-size-xxl: 32px;
+}
+
+/* Animaciones deshabilitadas */
+[data-animations="false"] * {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+}
+
+/* Modo de alto contraste */
+[data-high-contrast="true"] {
+    --bg-primary: #000000;
+    --bg-secondary: #1a1a1a;
+    --bg-tertiary: #333333;
+    --text-primary: #ffffff;
+    --text-secondary: #ffffff;
+    --border-color: #ffffff;
+    --accent-color: #ffff00;
+}
+
+/* Utilidades de tema */
+.theme-transition {
+    transition: background-color var(--transition-normal),
+                color var(--transition-normal),
+                border-color var(--transition-normal);
+}
+
+.theme-bg-primary { background-color: var(--bg-primary); }
+.theme-bg-secondary { background-color: var(--bg-secondary); }
+.theme-bg-tertiary { background-color: var(--bg-tertiary); }
+
+.theme-text-primary { color: var(--text-primary); }
+.theme-text-secondary { color: var(--text-secondary); }
+.theme-text-tertiary { color: var(--text-tertiary); }
+
+.theme-border { border-color: var(--border-color); }
+.theme-accent { color: var(--accent-color); }
+.theme-accent-bg { background-color: var(--accent-color); }

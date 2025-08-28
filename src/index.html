@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navegador Profesional</title>
+    <meta name="description" content="Navegador web profesional con herramientas avanzadas de desarrollo">
+    <meta name="author" content="Navegador Profesional">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="styles/browser.css">
+    <link rel="stylesheet" href="styles/themes.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <link rel="stylesheet" href="styles/devtools.css">
+    <style>
+        /* Estilos para aplicación nativa de escritorio */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+        }
+
+        .native-browser-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .browser-toolbar {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            min-height: 48px;
+            user-select: none;
+            -webkit-app-region: drag;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 8px;
+            margin-right: 12px;
+            -webkit-app-region: no-drag;
+        }
+
+        .nav-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent-color, #007acc);
+            transform: translateY(-1px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .address-bar-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            margin: 0 12px;
+            -webkit-app-region: no-drag;
+        }
+
+        .address-bar {
+            flex: 1;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--border-color, #555555);
+            border-radius: 18px;
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .address-bar:focus {
+            border-color: var(--accent-color, #007acc);
+            box-shadow: 0 0 0 2px rgba(0, 122, 204, 0.2);
+        }
+
+        .browser-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 12px;
+            -webkit-app-region: no-drag;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 6px;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-color, #007acc);
+        }
+
+        .tabs-container {
+            display: flex;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            overflow-x: auto;
+            min-height: 40px;
+            -webkit-app-region: no-drag;
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-right: 1px solid var(--border-color, #555555);
+            cursor: pointer;
+            min-width: 200px;
+            max-width: 300px;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .tab.active {
+            background: var(--bg-primary, #1a1a1a);
+            border-bottom: 2px solid var(--accent-color, #007acc);
+        }
+
+        .tab:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .tab-favicon {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+
+        .tab-title {
+            flex: 1;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tab-close {
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: none;
+            color: var(--text-secondary, #cccccc);
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-close:hover {
+            background: var(--bg-danger, #dc3545);
+            color: white;
+        }
+
+        .new-tab-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .new-tab-btn:hover {
+            background: var(--accent-color, #007acc);
+        }
+
+        .browser-content {
+            flex: 1;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .webview-container {
+            flex: 1;
+            position: relative;
+            background: white;
+        }
+
+        .webview-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-right: 1px solid var(--border-color, #555555);
+            display: none;
+            flex-direction: column;
+        }
+
+        .sidebar.visible {
+            display: flex;
+        }
+
+        .status-bar {
+            height: 24px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-top: 1px solid var(--border-color, #555555);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 12px;
+            color: var(--text-secondary, #cccccc);
+        }
+
+        .loading-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-color, #007acc);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .loading-indicator.active {
+            animation: loading 2s ease-in-out infinite;
+        }
+
+        @keyframes loading {
+            0% { transform: scaleX(0); }
+            50% { transform: scaleX(0.7); }
+            100% { transform: scaleX(1); }
+        }
+
+        /* Pantalla de bienvenida */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-screen h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .welcome-screen p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .quick-action {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .quick-action h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.1em;
+        }
+
+        .quick-action p {
+            margin: 0;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        /* Estilos para sugerencias de la barra de direcciones */
+        .address-bar-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg-primary, #1a1a1a);
+            border: 1px solid var(--border-color, #555555);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color, #555555);
+            transition: background-color 0.2s ease;
+        }
+
+        .suggestion-item:hover,
+        .suggestion-item.selected {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .suggestion-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .suggestion-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary, #ffffff);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .suggestion-title mark {
+            background: var(--accent-color, #007acc);
+            color: white;
+            padding: 1px 2px;
+            border-radius: 2px;
+        }
+
+        .suggestion-url {
+            font-size: 12px;
+            color: var(--text-secondary, #cccccc);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        .suggestion-type {
+            font-size: 11px;
+            color: var(--text-secondary, #cccccc);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: 8px;
+        }
+
+        /* Barra de marcadores */
+        .bookmarks-bar {
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            padding: 4px 12px;
+            display: flex;
+            align-items: center;
+            min-height: 32px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .bookmarks-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .bookmarks-bar-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .bookmark-item,
+        .bookmark-folder {
+            display: flex;
+            align-items: center;
+            padding: 4px 8px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--text-primary, #ffffff);
+            transition: all 0.2s ease;
+            max-width: 150px;
+        }
+
+        .bookmark-item:hover,
+        .bookmark-folder:hover {
+            background: var(--accent-color, #007acc);
+            transform: translateY(-1px);
+        }
+
+        .bookmark-favicon,
+        .folder-icon {
+            width: 16px;
+            height: 16px;
+            margin-right: 6px;
+            flex-shrink: 0;
+        }
+
+        .bookmark-title,
+        .folder-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bookmark-add {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            margin-left: 8px;
+        }
+
+        .bookmark-add:hover {
+            background: var(--accent-color, #007acc);
+            transform: scale(1.1);
+        }
+
+        /* Context menus */
+        .context-menu {
+            position: absolute;
+            background: var(--bg-primary, #1a1a1a);
+            border: 1px solid var(--border-color, #555555);
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 2000;
+            min-width: 180px;
+            padding: 4px 0;
+        }
+
+        .context-menu-item {
+            padding: 8px 16px;
+            font-size: 13px;
+            color: var(--text-primary, #ffffff);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .context-menu-item:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        /* DevTools Integradas */
+        .integrated-devtools {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 0;
+            background: var(--bg-primary, #1a1a1a);
+            border-top: 1px solid var(--border-color, #555555);
+            z-index: 1000;
+            transition: height 0.3s ease;
+            overflow: hidden;
+        }
+
+        .integrated-devtools.open {
+            height: 40vh;
+        }
+
+        .integrated-devtools.docked-right {
+            bottom: 0;
+            top: 0;
+            left: auto;
+            right: 0;
+            width: 0;
+            height: auto;
+            border-top: none;
+            border-left: 1px solid var(--border-color, #555555);
+            transition: width 0.3s ease;
+        }
+
+        .integrated-devtools.docked-right.open {
+            width: 40vw;
+        }
+
+        .devtools-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            height: 40px;
+            padding: 0 12px;
+        }
+
+        .devtools-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .devtools-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--text-secondary, #cccccc);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .devtools-tab.active {
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            border-bottom: 2px solid var(--accent-color, #007acc);
+        }
+
+        .devtools-tab:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .tab-badge {
+            background: #dc3545;
+            color: white;
+            border-radius: 10px;
+            padding: 1px 6px;
+            font-size: 10px;
+            min-width: 16px;
+            text-align: center;
+            display: none;
+        }
+
+        .devtools-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .devtools-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .devtools-btn:hover {
+            background: var(--accent-color, #007acc);
+        }
+
+        .devtools-content {
+            height: calc(100% - 40px);
+            overflow: hidden;
+        }
+
+        .devtools-panel {
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+
+        .devtools-panel.active {
+            display: flex;
+        }
+
+        /* Console Panel */
+        .console-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+        }
+
+        .console-btn {
+            padding: 4px 8px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .console-btn:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        #consoleFilter {
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border: 1px solid var(--border-color, #555555);
+            border-radius: 3px;
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+
+        #consoleSearch {
+            flex: 1;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border: 1px solid var(--border-color, #555555);
+            border-radius: 3px;
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+
+        .console-output {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .console-message {
+            display: flex;
+            margin-bottom: 4px;
+            padding: 2px 0;
+        }
+
+        .console-message.console-error {
+            color: #ff6b6b;
+        }
+
+        .console-message.console-warn {
+            color: #ffd93d;
+        }
+
+        .console-message.console-info {
+            color: #74c0fc;
+        }
+
+        .console-timestamp {
+            color: var(--text-secondary, #cccccc);
+            margin-right: 8px;
+            font-size: 10px;
+            min-width: 60px;
+        }
+
+        .console-content {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .console-input-container {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-top: 1px solid var(--border-color, #555555);
+        }
+
+        .console-prompt {
+            color: var(--accent-color, #007acc);
+            margin-right: 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        #consoleInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary, #ffffff);
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            outline: none;
+        }
+
+        /* Network Panel */
+        .network-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+        }
+
+        .network-btn {
+            padding: 4px 8px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .network-btn.active {
+            background: var(--accent-color, #007acc);
+        }
+
+        .network-content {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .network-headers {
+            display: grid;
+            grid-template-columns: 2fr 80px 120px 80px 80px;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-secondary, #cccccc);
+        }
+
+        .network-requests {
+            overflow-y: auto;
+            height: calc(100% - 40px);
+        }
+
+        .network-request {
+            display: grid;
+            grid-template-columns: 2fr 80px 120px 80px 80px;
+            gap: 8px;
+            padding: 6px 12px;
+            border-bottom: 1px solid var(--border-color, #555555);
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .network-request:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .network-cell {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .status-success {
+            color: #51cf66;
+        }
+
+        .status-warning {
+            color: #ffd93d;
+        }
+
+        .status-error {
+            color: #ff6b6b;
+        }
+
+        /* Advanced Developer Tools Styles */
+        .advanced-dev-tools {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 0;
+            background: var(--bg-primary, #1a1a1a);
+            border-top: 2px solid var(--accent-color, #007acc);
+            z-index: 1100;
+            transition: height 0.3s ease;
+            overflow: hidden;
+        }
+
+        .advanced-dev-tools.open {
+            height: 60vh;
+        }
+
+        .dev-tools-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            height: 45px;
+            padding: 0 15px;
+        }
+
+        .dev-tools-tabs {
+            display: flex;
+            gap: 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .dev-tools-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .dev-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--text-secondary, #cccccc);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            min-width: 100px;
+        }
+
+        .dev-tab.active {
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            border-bottom: 2px solid var(--accent-color, #007acc);
+        }
+
+        .dev-tab:hover:not(.active) {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .dev-tools-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dev-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .dev-btn:hover {
+            background: var(--accent-color, #007acc);
+            transform: translateY(-1px);
+        }
+
+        .dev-tools-content {
+            height: calc(100% - 45px);
+            overflow: hidden;
+        }
+
+        .dev-panel {
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+
+        .dev-panel.active {
+            display: flex;
+        }
+
+        /* Code Editor Panel Styles */
+        .editor-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+        }
+
+        .editor-btn, .format-btn, .encode-btn, .hash-btn, .regex-btn, .color-btn, .text-btn, .qr-btn, .image-btn {
+            padding: 6px 12px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s ease;
+        }
+
+        .editor-btn:hover, .format-btn:hover, .encode-btn:hover, .hash-btn:hover, .regex-btn:hover, .color-btn:hover, .text-btn:hover, .qr-btn:hover, .image-btn:hover {
+            background: var(--accent-color, #007acc);
+            transform: translateY(-1px);
+        }
+
+        .editor-container {
+            display: flex;
+            height: calc(100% - 50px);
+        }
+
+        .file-explorer {
+            width: 250px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-right: 1px solid var(--border-color, #555555);
+            overflow-y: auto;
+        }
+
+        .explorer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color, #555555);
+        }
+
+        .explorer-header h4 {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-primary, #ffffff);
+        }
+
+        .explorer-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary, #cccccc);
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .explorer-btn:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .file-tree {
+            padding: 5px;
+        }
+
+        .file-item {
+            margin: 2px 0;
+        }
+
+        .file-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 12px;
+            color: var(--text-primary, #ffffff);
+        }
+
+        .file-header:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .file-icon {
+            font-size: 14px;
+        }
+
+        .file-children {
+            margin-left: 20px;
+        }
+
+        .editor-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-tabs {
+            display: flex;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            overflow-x: auto;
+        }
+
+        .editor-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-right: 1px solid var(--border-color, #555555);
+            cursor: pointer;
+            font-size: 11px;
+            color: var(--text-secondary, #cccccc);
+            white-space: nowrap;
+        }
+
+        .editor-tab.active {
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+        }
+
+        .editor-tab.modified .tab-name::after {
+            content: '●';
+            color: var(--warning-color, #ffd93d);
+            margin-left: 4px;
+        }
+
+        .tab-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary, #cccccc);
+            cursor: pointer;
+            padding: 0;
+            margin-left: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        .tab-close:hover {
+            background: var(--error-color, #ff6b6b);
+            color: white;
+        }
+
+        .code-editor {
+            flex: 1;
+            position: relative;
+        }
+
+        #codeTextarea {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 15px;
+            resize: none;
+            outline: none;
+        }
+
+        .syntax-highlight-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 15px;
+            white-space: pre-wrap;
+            overflow: hidden;
+        }
+
+        .live-preview {
+            width: 300px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-left: 1px solid var(--border-color, #555555);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color, #555555);
+        }
+
+        .preview-header h4 {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-primary, #ffffff);
+        }
+
+        .preview-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary, #cccccc);
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .preview-btn:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        #livePreviewFrame {
+            flex: 1;
+            border: none;
+            background: white;
+        }
+
+        /* Syntax highlighting colors */
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .number { color: #b5cea8; }
+        .comment { color: #6a9955; }
+        .tag { color: #569cd6; }
+        .attribute { color: #9cdcfe; }
+        .selector { color: #d7ba7d; }
+        .property { color: #9cdcfe; }
+        .value { color: #ce9178; }
+        .json-key { color: #9cdcfe; }
+        .json-string { color: #ce9178; }
+        .json-number { color: #b5cea8; }
+        .json-literal { color: #569cd6; }
+
+        /* Programming Utilities Styles */
+        .programming-utilities {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 100vh;
+            background: var(--bg-primary, #1a1a1a);
+            border-left: 2px solid var(--accent-color, #007acc);
+            z-index: 1200;
+            transition: width 0.3s ease;
+            overflow: hidden;
+        }
+
+        .programming-utilities.open {
+            width: 50vw;
+        }
+
+        .utilities-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            height: 45px;
+            padding: 0 15px;
+        }
+
+        .utilities-tabs {
+            display: flex;
+            gap: 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .utilities-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .utility-tab {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-size: 11px;
+            color: var(--text-secondary, #cccccc);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+
+        .utility-tab.active {
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            border-bottom: 2px solid var(--accent-color, #007acc);
+        }
+
+        .utility-tab:hover:not(.active) {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .utilities-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .utility-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .utility-btn:hover {
+            background: var(--accent-color, #007acc);
+        }
+
+        .utilities-content {
+            height: calc(100% - 45px);
+            overflow: hidden;
+        }
+
+        .utility-panel {
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+
+        .utility-panel.active {
+            display: flex;
+        }
+
+        .utility-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            flex-wrap: wrap;
+        }
+
+        .utility-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .input-section, .output-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+
+        .input-section h4, .output-section h4 {
+            margin: 0 0 10px 0;
+            font-size: 13px;
+            color: var(--text-primary, #ffffff);
+        }
+
+        .utility-content textarea {
+            flex: 1;
+            border: 1px solid var(--border-color, #555555);
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            padding: 10px;
+            resize: none;
+            border-radius: 4px;
+        }
+
+        .utility-content textarea:focus {
+            outline: none;
+            border-color: var(--accent-color, #007acc);
+        }
+
+        .utility-content select, .utility-content input[type="text"], .utility-content input[type="number"] {
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border: 1px solid var(--border-color, #555555);
+            border-radius: 4px;
+            padding: 6px 8px;
+            font-size: 11px;
+        }
+
+        .utility-content select:focus, .utility-content input:focus {
+            outline: none;
+            border-color: var(--accent-color, #007acc);
+        }
+
+        /* API Tester Styles */
+        .api-content {
+            display: flex;
+            height: calc(100% - 50px);
+        }
+
+        .api-request, .api-response {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color, #555555);
+        }
+
+        .api-response {
+            border-right: none;
+        }
+
+        .request-tabs, .response-tabs {
+            display: flex;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+        }
+
+        .request-tab, .response-tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 11px;
+            color: var(--text-secondary, #cccccc);
+            border-right: 1px solid var(--border-color, #555555);
+        }
+
+        .request-tab.active, .response-tab.active {
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            border-bottom: 2px solid var(--accent-color, #007acc);
+        }
+
+        .request-content, .response-content {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .request-section, .response-section {
+            height: 100%;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+        }
+
+        .request-section.active, .response-section.active {
+            display: flex;
+        }
+
+        .key-value-editor {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .key-value-pair {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .key-input, .value-input {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid var(--border-color, #555555);
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .remove-pair {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: var(--error-color, #ff6b6b);
+            color: white;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            padding: 8px 12px;
+            border: none;
+            background: var(--accent-color, #007acc);
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .response-status {
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .response-status.success {
+            background: var(--success-color, #51cf66);
+            color: white;
+        }
+
+        .response-status.warning {
+            background: var(--warning-color, #ffd93d);
+            color: black;
+        }
+
+        .response-status.error {
+            background: var(--error-color, #ff6b6b);
+            color: white;
+        }
+
+        /* Development Environment Styles */
+        .development-environment {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100vh;
+            background: var(--bg-primary, #1a1a1a);
+            border-right: 2px solid var(--accent-color, #007acc);
+            z-index: 1300;
+            transition: width 0.3s ease;
+            overflow: hidden;
+        }
+
+        .development-environment.open {
+            width: 45vw;
+        }
+
+        .dev-env-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+            height: 45px;
+            padding: 0 15px;
+        }
+
+        .dev-env-tabs {
+            display: flex;
+            gap: 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .dev-env-tab {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-size: 11px;
+            color: var(--text-secondary, #cccccc);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dev-env-tab.active {
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            border-bottom: 2px solid var(--accent-color, #007acc);
+        }
+
+        .dev-env-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .dev-env-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .dev-env-btn:hover {
+            background: var(--accent-color, #007acc);
+        }
+
+        .dev-env-btn.active {
+            background: var(--success-color, #51cf66);
+        }
+
+        .dev-env-content {
+            height: calc(100% - 45px);
+            overflow: hidden;
+        }
+
+        .dev-env-panel {
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+
+        .dev-env-panel.active {
+            display: flex;
+        }
+
+        /* Server Management Styles */
+        .servers-toolbar {
+            display: flex;
+            gap: 8px;
+            padding: 10px 15px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-bottom: 1px solid var(--border-color, #555555);
+        }
+
+        .server-btn, .test-btn, .responsive-btn, .a11y-btn, .seo-btn, .opt-btn {
+            padding: 6px 12px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s ease;
+        }
+
+        .server-btn:hover, .test-btn:hover, .responsive-btn:hover, .a11y-btn:hover, .seo-btn:hover, .opt-btn:hover {
+            background: var(--accent-color, #007acc);
+        }
+
+        .servers-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .servers-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .server-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-secondary, #2d2d2d);
+            border: 1px solid var(--border-color, #555555);
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .server-info {
+            flex: 1;
+        }
+
+        .server-name {
+            font-weight: bold;
+            color: var(--text-primary, #ffffff);
+            margin-bottom: 4px;
+        }
+
+        .server-details {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            color: var(--text-secondary, #cccccc);
+        }
+
+        .server-status.running {
+            color: var(--success-color, #51cf66);
+        }
+
+        .server-status.stopped {
+            color: var(--text-secondary, #cccccc);
+        }
+
+        .server-status.error {
+            color: var(--error-color, #ff6b6b);
+        }
+
+        .server-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .server-control-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .server-control-btn:hover {
+            background: var(--accent-color, #007acc);
+        }
+
+        .server-logs {
+            height: 200px;
+            background: var(--bg-secondary, #2d2d2d);
+            border-top: 1px solid var(--border-color, #555555);
+        }
+
+        .logs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            border-bottom: 1px solid var(--border-color, #555555);
+        }
+
+        .logs-header h4 {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-primary, #ffffff);
+        }
+
+        .clear-logs {
+            padding: 4px 8px;
+            border: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #ffffff);
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .logs-content {
+            height: calc(100% - 40px);
+            overflow-y: auto;
+            padding: 8px 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 2px;
+            color: var(--text-primary, #ffffff);
+        }
+
+        .log-timestamp {
+            color: var(--text-secondary, #cccccc);
+            min-width: 80px;
+        }
+
+        .log-server {
+            color: var(--accent-color, #007acc);
+            min-width: 100px;
+        }
+
+        .log-message {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="native-browser-container">
+        <!-- Barra de herramientas del navegador nativo -->
+        <div class="browser-toolbar">
+            <div class="nav-controls">
+                <button class="nav-btn" id="backBtn" title="Atrás (Alt+←)" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                    </svg>
+                </button>
+                <button class="nav-btn" id="forwardBtn" title="Adelante (Alt+→)" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/>
+                    </svg>
+                </button>
+                <button class="nav-btn" id="refreshBtn" title="Recargar (Ctrl+R)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                    </svg>
+                </button>
+                <button class="nav-btn" id="homeBtn" title="Inicio (Alt+Home)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="address-bar-container">
+                <span class="security-indicator" id="securityIcon" title="Estado de seguridad">🔒</span>
+                <input type="text" class="address-bar" id="addressBar" placeholder="Ingresa una URL local (localhost, 127.0.0.1, file://)">
+            </div>
+
+            <div class="browser-actions">
+                <button class="action-btn" id="bookmarksBtn" title="Marcadores (Ctrl+Shift+B)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="historyBtn" title="Historial (Ctrl+H)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="downloadsBtn" title="Descargas (Ctrl+J)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="extensionsBtn" title="Extensiones (Ctrl+Shift+E)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="securityBtn" title="Centro de Seguridad (Ctrl+Shift+S)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.6 14.8,10V11.5C15.4,11.5 16,12.4 16,13V16C16,17.4 15.4,18 14.8,18H9.2C8.6,18 8,17.4 8,16V13C8,12.4 8.6,11.5 9.2,11.5V10C9.2,8.6 10.6,7 12,7M12,8.2C11.2,8.2 10.5,8.7 10.5,10V11.5H13.5V10C13.5,8.7 12.8,8.2 12,8.2Z"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="themesBtn" title="Temas y Personalización (Ctrl+Shift+T)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,18.5A6.5,6.5 0 0,1 5.5,12A6.5,6.5 0 0,1 12,5.5A6.5,6.5 0 0,1 18.5,12A6.5,6.5 0 0,1 12,18.5M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17V7Z"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="productivityBtn" title="Herramientas de Productividad (Ctrl+Shift+P)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19Z M17,12H15V17H13V12H11V10H13V8H15V10H17V12Z"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="multimediaBtn" title="Centro Multimedia (Ctrl+Shift+M)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z"/>
+                    </svg>
+                </button>
+                <div class="dropdown-container">
+                    <button class="action-btn dropdown-trigger" id="devToolsDropdown" title="Herramientas de Desarrollo">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0L19.2 12l-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
+                        </svg>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="dropdown-arrow">
+                            <path d="M7 10l5 5 5-5z"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu" id="devToolsMenu">
+                        <div class="dropdown-item" onclick="toggleAdvancedDevTools()">
+                            <span class="item-icon">🔧</span>
+                            <span class="item-text">Advanced DevTools</span>
+                            <span class="item-shortcut">Ctrl+Shift+D</span>
+                        </div>
+                        <div class="dropdown-item" onclick="toggleProgrammingUtilities()">
+                            <span class="item-icon">⚙️</span>
+                            <span class="item-text">Programming Utilities</span>
+                            <span class="item-shortcut">Ctrl+Shift+U</span>
+                        </div>
+                        <div class="dropdown-item" onclick="toggleDevelopmentEnvironment()">
+                            <span class="item-icon">🛠️</span>
+                            <span class="item-text">Development Environment</span>
+                            <span class="item-shortcut">Ctrl+Shift+V</span>
+                        </div>
+                        <div class="dropdown-separator"></div>
+                        <div class="dropdown-item" onclick="window.nativeBrowser.toggleDevTools()">
+                            <span class="item-icon">🔍</span>
+                            <span class="item-text">Integrated DevTools</span>
+                            <span class="item-shortcut">F12</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dropdown-container">
+                    <button class="action-btn dropdown-trigger" id="quickNavDropdown" title="Navegación Rápida">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="dropdown-arrow">
+                            <path d="M7 10l5 5 5-5z"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu" id="quickNavMenu">
+                        <div class="dropdown-item" onclick="openQuickUrl('http://localhost:3000')">
+                            <span class="item-icon">🚀</span>
+                            <span class="item-text">React/Vue/Angular</span>
+                            <span class="item-shortcut">:3000</span>
+                        </div>
+                        <div class="dropdown-item" onclick="openQuickUrl('http://localhost:8080')">
+                            <span class="item-icon">☕</span>
+                            <span class="item-text">Java/Spring</span>
+                            <span class="item-shortcut">:8080</span>
+                        </div>
+                        <div class="dropdown-item" onclick="openQuickUrl('http://localhost:5000')">
+                            <span class="item-icon">🐍</span>
+                            <span class="item-text">Python/Flask</span>
+                            <span class="item-shortcut">:5000</span>
+                        </div>
+                        <div class="dropdown-item" onclick="openQuickUrl('http://localhost:4200')">
+                            <span class="item-icon">🅰️</span>
+                            <span class="item-text">Angular</span>
+                            <span class="item-shortcut">:4200</span>
+                        </div>
+                        <div class="dropdown-item" onclick="openQuickUrl('http://localhost:8000')">
+                            <span class="item-icon">🌐</span>
+                            <span class="item-text">Django/Laravel</span>
+                            <span class="item-shortcut">:8000</span>
+                        </div>
+                        <div class="dropdown-separator"></div>
+                        <div class="dropdown-item" onclick="openFileDialog()">
+                            <span class="item-icon">📁</span>
+                            <span class="item-text">Archivo Local</span>
+                            <span class="item-shortcut">Ctrl+O</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="action-btn" id="settingsBtn" title="Configuración">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="devtoolsBtn" title="DevTools (F12)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0L19.2 12l-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenedor de pestañas nativo -->
+        <div class="tabs-container" id="tabsContainer">
+            <div class="tab active" data-tab-id="tab-home">
+                <img class="tab-favicon" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>" alt="Inicio">
+                <span class="tab-title">Página de Inicio</span>
+                <button class="tab-close" title="Cerrar pestaña (Ctrl+W)">×</button>
+            </div>
+            <button class="new-tab-btn" id="newTabBtn" title="Nueva pestaña (Ctrl+T)">+</button>
+        </div>
+
+        <!-- Contenido principal del navegador -->
+        <div class="browser-content">
+            <!-- Sidebar (oculto por defecto) -->
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <span id="sidebarTitle">Panel</span>
+                </div>
+                <div class="sidebar-content" id="sidebarContent">
+                    <!-- Contenido dinámico del sidebar -->
+                </div>
+            </div>
+
+            <!-- Contenedor del WebView nativo -->
+            <div class="webview-container">
+                <div class="loading-indicator" id="loadingIndicator"></div>
+                
+                <!-- Pantalla de bienvenida por defecto -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <h1>🌐 Navegador de Pruebas Locales</h1>
+                    <p>Navegador de escritorio independiente para desarrollo local</p>
+                    
+                    <div class="quick-actions">
+                        <div class="quick-action" onclick="openQuickUrl('http://localhost:3000')">
+                            <h3>🚀 React/Vue/Angular</h3>
+                            <p>localhost:3000</p>
+                        </div>
+                        <div class="quick-action" onclick="openQuickUrl('http://localhost:8080')">
+                            <h3>☕ Java/Spring</h3>
+                            <p>localhost:8080</p>
+                        </div>
+                        <div class="quick-action" onclick="openQuickUrl('http://localhost:5000')">
+                            <h3>🐍 Python/Flask</h3>
+                            <p>localhost:5000</p>
+                        </div>
+                        <div class="quick-action" onclick="openQuickUrl('http://localhost:4200')">
+                            <h3>🅰️ Angular</h3>
+                            <p>localhost:4200</p>
+                        </div>
+                        <div class="quick-action" onclick="openQuickUrl('http://localhost:8000')">
+                            <h3>🌐 Django/Laravel</h3>
+                            <p>localhost:8000</p>
+                        </div>
+                        <div class="quick-action" onclick="openFileDialog()">
+                            <h3>📁 Archivo Local</h3>
+                            <p>Abrir archivo HTML</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Frame para contenido web (oculto inicialmente) -->
+                <iframe class="webview-frame" id="webviewFrame" style="display: none;"></iframe>
+            </div>
+        </div>
+
+        <!-- Barra de estado -->
+        <div class="status-bar">
+            <span id="statusText">Navegador de Pruebas Locales - Listo</span>
+            <div style="flex: 1;"></div>
+            <span id="zoomLevel">100%</span>
+            <span style="margin: 0 8px;">|</span>
+            <span id="securityStatus">🔒 Modo Seguro</span>
+        </div>
+    </div>
+
+    <!-- Scripts de la aplicación nativa -->
+    <script src="scripts/tauri-api.js"></script>
+
+    <!-- Configuración del navegador -->
+    <script src="config.js"></script>
+
+    <!-- Sistemas avanzados del navegador -->
+    <script src="scripts/advanced-history.js"></script>
+    <script src="scripts/advanced-bookmarks.js"></script>
+    <script src="scripts/history-bookmarks.js"></script>
+    <script src="scripts/smart-suggestions.js"></script>
+    <script src="scripts/advanced-navigation.js"></script>
+    <script src="scripts/advanced-tabs.js"></script>
+    <script src="scripts/integrated-devtools.js"></script>
+    <script src="scripts/extensions-system.js"></script>
+    <script src="scripts/advanced-security.js"></script>
+    <script src="scripts/themes-system.js"></script>
+    <script src="scripts/advanced-dev-tools.js"></script>
+    <script src="scripts/dev-tools-panels.js"></script>
+    <script src="scripts/programming-utilities.js"></script>
+    <script src="scripts/utility-classes.js"></script>
+    <script src="scripts/development-environment.js"></script>
+    <script src="scripts/performance-optimization.js"></script>
+    <script src="scripts/file-system-manager.js"></script>
+    <script src="scripts/file-permissions.js"></script>
+    <script src="scripts/smart-homepage.js"></script>
+    <script src="scripts/extensions-manager.js"></script>
+    <script src="scripts/security-manager.js"></script>
+    <script src="scripts/productivity-tools.js"></script>
+    <script src="scripts/terminal-manager.js"></script>
+    <script src="scripts/download-manager.js"></script>
+    <script src="scripts/multimedia-manager.js"></script>
+
+    <!-- Script principal del navegador -->
+    <script src="scripts/native-browser.js"></script>
+
+    <!-- Service Worker para funcionalidad offline -->
+    <script>
+        // Registrar Service Worker si está disponible
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('✅ Service Worker registrado:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('❌ Error registrando Service Worker:', error);
+                    });
+            });
+        }
+
+        // Configurar PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+
+            // Mostrar botón de instalación
+            const installBtn = document.createElement('button');
+            installBtn.textContent = '📱 Instalar App';
+            installBtn.className = 'install-btn';
+            installBtn.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                background: var(--accent-color, #007acc);
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                z-index: 1000;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            `;
+
+            installBtn.addEventListener('click', () => {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('✅ Usuario aceptó instalar la PWA');
+                    }
+                    deferredPrompt = null;
+                    installBtn.remove();
+                });
+            });
+
+            document.body.appendChild(installBtn);
+        });
+    </script>
+</body>
+</html>
+    <script src="scripts/native-browser.js"></script>
+</body>
+</html>

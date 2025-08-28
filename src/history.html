@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial - Navegador de Desarrollo</title>
+    <link rel="stylesheet" href="styles/browser.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .history-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color, #555);
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color, #555);
+            border-radius: 20px;
+            background: var(--bg-secondary, #2d2d2d);
+            color: var(--text-primary, #fff);
+            font-size: 14px;
+            width: 300px;
+        }
+
+        .date-filter {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color, #555);
+            border-radius: 4px;
+            background: var(--bg-secondary, #2d2d2d);
+            color: var(--text-primary, #fff);
+            font-size: 13px;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-color, #007acc);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--error-color, #ff6b6b);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary, #2d2d2d);
+            color: var(--text-primary, #fff);
+            border: 1px solid var(--border-color, #555);
+        }
+
+        .history-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary, #2d2d2d);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color, #555);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent-color, #007acc);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .history-list {
+            background: var(--bg-secondary, #2d2d2d);
+            border-radius: 8px;
+            border: 1px solid var(--border-color, #555);
+            overflow: hidden;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color, #444);
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .history-item.selected {
+            background: rgba(0, 122, 204, 0.2);
+            border-left: 3px solid var(--accent-color, #007acc);
+        }
+
+        .history-favicon {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .history-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary, #fff);
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-url {
+            font-size: 12px;
+            color: var(--text-secondary, #ccc);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .visit-count {
+            font-size: 11px;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-secondary, #ccc);
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .history-actions-item {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .history-item:hover .history-actions-item {
+            opacity: 1;
+        }
+
+        .item-action {
+            background: none;
+            border: none;
+            color: var(--text-secondary, #ccc);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 3px;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .item-action:hover {
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #fff);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .no-results-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border-color, #555);
+            border-top: 3px solid var(--accent-color, #007acc);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        .bulk-actions {
+            display: none;
+            background: var(--bg-tertiary, #3d3d3d);
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-color, #555);
+            align-items: center;
+            gap: 16px;
+        }
+
+        .bulk-actions.visible {
+            display: flex;
+        }
+
+        .selected-count {
+            font-size: 13px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .bulk-action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 30px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color, #555);
+            background: var(--bg-secondary, #2d2d2d);
+            color: var(--text-primary, #fff);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .page-btn:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .page-btn.active {
+            background: var(--accent-color, #007acc);
+            border-color: var(--accent-color, #007acc);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="history-container">
+        <div class="history-header">
+            <h1>📚 Historial de Navegación</h1>
+            <div class="search-controls">
+                <input type="text" class="search-input" id="searchInput" placeholder="Buscar en historial...">
+                <select class="date-filter" id="dateFilter">
+                    <option value="all">Todo el tiempo</option>
+                    <option value="today">Hoy</option>
+                    <option value="week">Esta semana</option>
+                    <option value="month">Este mes</option>
+                    <option value="custom">Rango personalizado</option>
+                </select>
+            </div>
+            <div class="history-actions">
+                <button class="action-btn btn-secondary" onclick="exportHistory()">📤 Exportar</button>
+                <button class="action-btn btn-danger" onclick="showClearDialog()">🗑️ Limpiar</button>
+            </div>
+        </div>
+
+        <div class="history-stats" id="historyStats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalEntries">0</div>
+                <div class="stat-label">Total de entradas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="todayVisits">0</div>
+                <div class="stat-label">Visitas hoy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="weekVisits">0</div>
+                <div class="stat-label">Esta semana</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="monthVisits">0</div>
+                <div class="stat-label">Este mes</div>
+            </div>
+        </div>
+
+        <div class="history-list">
+            <div class="bulk-actions" id="bulkActions">
+                <span class="selected-count" id="selectedCount">0 elementos seleccionados</span>
+                <button class="bulk-action-btn btn-primary" onclick="openSelectedItems()">Abrir seleccionados</button>
+                <button class="bulk-action-btn btn-secondary" onclick="bookmarkSelected()">Agregar a favoritos</button>
+                <button class="bulk-action-btn btn-danger" onclick="deleteSelected()">Eliminar</button>
+            </div>
+            
+            <div class="loading" id="loadingIndicator">
+                <div class="loading-spinner"></div>
+                <div>Cargando historial...</div>
+            </div>
+            
+            <div id="historyItems"></div>
+            
+            <div class="no-results" id="noResults" style="display: none;">
+                <div class="no-results-icon">🔍</div>
+                <div>No se encontraron resultados</div>
+                <div style="font-size: 13px; margin-top: 8px;">Intenta con otros términos de búsqueda</div>
+            </div>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <script>
+        let historyManager = null;
+        let currentPage = 1;
+        let itemsPerPage = 50;
+        let selectedItems = new Set();
+        let currentResults = [];
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Obtener referencia al historyManager del navegador principal
+            if (window.parent && window.parent.nativeBrowser && window.parent.nativeBrowser.historyBookmarkManager) {
+                historyManager = window.parent.nativeBrowser.historyBookmarkManager;
+                await loadHistory();
+                updateStats();
+            } else {
+                document.getElementById('loadingIndicator').innerHTML = '<div>Error: No se pudo conectar con el navegador principal</div>';
+            }
+
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', debounce(handleSearch, 300));
+            document.getElementById('dateFilter').addEventListener('change', handleSearch);
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        async function loadHistory() {
+            if (!historyManager) return;
+
+            document.getElementById('loadingIndicator').style.display = 'block';
+            document.getElementById('historyItems').innerHTML = '';
+
+            try {
+                const query = document.getElementById('searchInput').value;
+                const dateFilter = document.getElementById('dateFilter').value;
+                
+                let results = historyManager.searchHistory(query, 1000);
+                
+                // Aplicar filtro de fecha
+                if (dateFilter !== 'all') {
+                    const now = Date.now();
+                    const dayMs = 24 * 60 * 60 * 1000;
+                    let cutoff;
+                    
+                    switch (dateFilter) {
+                        case 'today':
+                            cutoff = now - dayMs;
+                            break;
+                        case 'week':
+                            cutoff = now - (7 * dayMs);
+                            break;
+                        case 'month':
+                            cutoff = now - (30 * dayMs);
+                            break;
+                    }
+                    
+                    if (cutoff) {
+                        results = results.filter(item => item.lastVisit >= cutoff);
+                    }
+                }
+
+                currentResults = results;
+                renderHistory(results);
+                renderPagination(results.length);
+                
+            } catch (error) {
+                console.error('Error cargando historial:', error);
+                document.getElementById('historyItems').innerHTML = '<div class="no-results">Error cargando historial</div>';
+            } finally {
+                document.getElementById('loadingIndicator').style.display = 'none';
+            }
+        }
+
+        function renderHistory(items) {
+            const container = document.getElementById('historyItems');
+            const noResults = document.getElementById('noResults');
+            
+            if (items.length === 0) {
+                container.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+            
+            noResults.style.display = 'none';
+            
+            // Paginación
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageItems = items.slice(startIndex, endIndex);
+            
+            container.innerHTML = pageItems.map(item => `
+                <div class="history-item" data-id="${item.id}" onclick="selectItem('${item.id}', event)">
+                    <input type="checkbox" class="item-checkbox" onchange="toggleSelection('${item.id}')">
+                    <img class="history-favicon" src="${item.favicon || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23666" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>'}" alt="Favicon">
+                    <div class="history-content">
+                        <div class="history-title">${item.title}</div>
+                        <div class="history-url">${item.url}</div>
+                    </div>
+                    <div class="history-meta">
+                        <div class="history-time">${formatTime(item.lastVisit)}</div>
+                        <div class="visit-count">${item.visitCount} visitas</div>
+                    </div>
+                    <div class="history-actions-item">
+                        <button class="item-action" onclick="openInNewTab('${item.url}', event)" title="Abrir en nueva pestaña">🔗</button>
+                        <button class="item-action" onclick="addToBookmarks('${item.id}', event)" title="Agregar a favoritos">⭐</button>
+                        <button class="item-action" onclick="deleteItem('${item.id}', event)" title="Eliminar">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 0) {
+                return date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            } else if (diffDays === 1) {
+                return 'Ayer';
+            } else if (diffDays < 7) {
+                return `Hace ${diffDays} días`;
+            } else {
+                return date.toLocaleDateString('es-ES');
+            }
+        }
+
+        function updateStats() {
+            if (!historyManager) return;
+            
+            const stats = historyManager.getStats();
+            document.getElementById('totalEntries').textContent = stats.totalHistory;
+            document.getElementById('todayVisits').textContent = stats.todayVisits;
+            document.getElementById('weekVisits').textContent = stats.weekVisits;
+            document.getElementById('monthVisits').textContent = stats.monthVisits;
+        }
+
+        function handleSearch() {
+            currentPage = 1;
+            selectedItems.clear();
+            updateBulkActions();
+            loadHistory();
+        }
+
+        function selectItem(id, event) {
+            if (event.target.type === 'checkbox') return;
+            
+            const item = currentResults.find(item => item.id === id);
+            if (item && window.parent && window.parent.nativeBrowser) {
+                window.parent.nativeBrowser.navigateToUrl(item.url);
+            }
+        }
+
+        function toggleSelection(id) {
+            if (selectedItems.has(id)) {
+                selectedItems.delete(id);
+            } else {
+                selectedItems.add(id);
+            }
+            updateBulkActions();
+        }
+
+        function updateBulkActions() {
+            const bulkActions = document.getElementById('bulkActions');
+            const selectedCount = document.getElementById('selectedCount');
+            
+            if (selectedItems.size > 0) {
+                bulkActions.classList.add('visible');
+                selectedCount.textContent = `${selectedItems.size} elementos seleccionados`;
+            } else {
+                bulkActions.classList.remove('visible');
+            }
+        }
+
+        function openInNewTab(url, event) {
+            event.stopPropagation();
+            if (window.parent && window.parent.nativeBrowser) {
+                window.parent.nativeBrowser.createNewTab(url);
+            }
+        }
+
+        function addToBookmarks(id, event) {
+            event.stopPropagation();
+            const item = currentResults.find(item => item.id === id);
+            if (item && historyManager) {
+                historyManager.addBookmark(item.url, item.title, null, item.favicon);
+                showNotification('Agregado a favoritos');
+            }
+        }
+
+        function deleteItem(id, event) {
+            event.stopPropagation();
+            if (confirm('¿Eliminar esta entrada del historial?')) {
+                historyManager.deleteHistoryEntry(id);
+                loadHistory();
+                updateStats();
+            }
+        }
+
+        function renderPagination(totalItems) {
+            const pagination = document.getElementById('pagination');
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+            
+            let html = '';
+            
+            // Botón anterior
+            html += `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">‹ Anterior</button>`;
+            
+            // Números de página
+            for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) {
+                html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+            }
+            
+            // Botón siguiente
+            html += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Siguiente ›</button>`;
+            
+            pagination.innerHTML = html;
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            renderHistory(currentResults);
+            renderPagination(currentResults.length);
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--success-color, #51cf66);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 6px;
+                z-index: 10000;
+                animation: slideInRight 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease forwards';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Funciones para acciones masivas
+        function openSelectedItems() {
+            selectedItems.forEach(id => {
+                const item = currentResults.find(item => item.id === id);
+                if (item && window.parent && window.parent.nativeBrowser) {
+                    window.parent.nativeBrowser.createNewTab(item.url);
+                }
+            });
+            selectedItems.clear();
+            updateBulkActions();
+        }
+
+        function bookmarkSelected() {
+            selectedItems.forEach(id => {
+                const item = currentResults.find(item => item.id === id);
+                if (item && historyManager) {
+                    historyManager.addBookmark(item.url, item.title, null, item.favicon);
+                }
+            });
+            showNotification(`${selectedItems.size} elementos agregados a favoritos`);
+            selectedItems.clear();
+            updateBulkActions();
+        }
+
+        function deleteSelected() {
+            if (confirm(`¿Eliminar ${selectedItems.size} entradas del historial?`)) {
+                selectedItems.forEach(id => {
+                    historyManager.deleteHistoryEntry(id);
+                });
+                selectedItems.clear();
+                updateBulkActions();
+                loadHistory();
+                updateStats();
+            }
+        }
+
+        function exportHistory() {
+            // Implementar exportación
+            showNotification('Función de exportación en desarrollo');
+        }
+
+        function showClearDialog() {
+            if (confirm('¿Limpiar todo el historial? Esta acción no se puede deshacer.')) {
+                historyManager.clearHistory();
+                loadHistory();
+                updateStats();
+                showNotification('Historial limpiado');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba del Sistema de Seguridad</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        
+        .test-section h3 {
+            color: #2563eb;
+            margin-top: 0;
+        }
+        
+        .url-test {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+            align-items: center;
+        }
+        
+        .url-test input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        
+        .result.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        
+        .result.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        
+        .result.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #2563eb;
+        }
+        
+        .security-status {
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .security-enabled {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+        
+        .security-disabled {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .quick-tests {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 Prueba del Sistema de Seguridad</h1>
+        
+        <div id="security-status" class="security-status security-enabled">
+            🔒 Sistema de Seguridad: ACTIVO
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 Pruebas de URLs</h3>
+            <p>Prueba diferentes URLs para ver cómo el sistema de seguridad las maneja:</p>
+            
+            <div class="url-test">
+                <input type="text" id="test-url" placeholder="Ingresa una URL para probar..." 
+                       value="http://localhost:3000">
+                <button class="btn btn-primary" onclick="testUrl()">Probar URL</button>
+            </div>
+            
+            <div id="test-result"></div>
+            
+            <div class="quick-tests">
+                <button class="btn btn-success" onclick="testQuickUrl('http://localhost:3000')">
+                    ✅ localhost:3000
+                </button>
+                <button class="btn btn-success" onclick="testQuickUrl('http://127.0.0.1:8080')">
+                    ✅ 127.0.0.1:8080
+                </button>
+                <button class="btn btn-success" onclick="testQuickUrl('file:///C:/test.html')">
+                    ✅ file:// local
+                </button>
+                <button class="btn btn-danger" onclick="testQuickUrl('http://google.com')">
+                    ❌ google.com
+                </button>
+                <button class="btn btn-danger" onclick="testQuickUrl('https://github.com')">
+                    ❌ github.com
+                </button>
+                <button class="btn btn-danger" onclick="testQuickUrl('http://8.8.8.8')">
+                    ❌ IP pública
+                </button>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>⚙️ Controles de Seguridad</h3>
+            <p>Controla el estado del sistema de seguridad:</p>
+            
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-warning" onclick="toggleSecurity()">
+                    🔄 Alternar Seguridad
+                </button>
+                <button class="btn btn-danger" onclick="emergencyDisable()">
+                    🚨 Emergencia: Deshabilitar
+                </button>
+                <button class="btn btn-success" onclick="emergencyMaxSecurity()">
+                    🔒 Emergencia: Máxima Seguridad
+                </button>
+                <button class="btn btn-primary" onclick="getSecurityStats()">
+                    📊 Estadísticas
+                </button>
+            </div>
+            
+            <div id="security-controls-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📋 Log de Actividad</h3>
+            <div id="activity-log" style="max-height: 200px; overflow-y: auto; background: #f8f9fa; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 12px;">
+                <div>🚀 Sistema de pruebas iniciado</div>
+            </div>
+            <button class="btn btn-secondary" onclick="clearLog()" style="margin-top: 10px; background: #6b7280; color: white;">
+                🗑️ Limpiar Log
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Simular las funciones del sistema de seguridad para pruebas
+        let securityEnabled = true;
+        
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('activity-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+            
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `[${timestamp}] ${icon} ${message}`;
+            logEntry.style.marginBottom = '2px';
+            
+            logDiv.appendChild(logEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function updateSecurityStatus() {
+            const statusDiv = document.getElementById('security-status');
+            if (securityEnabled) {
+                statusDiv.className = 'security-status security-enabled';
+                statusDiv.innerHTML = '🔒 Sistema de Seguridad: ACTIVO';
+            } else {
+                statusDiv.className = 'security-status security-disabled';
+                statusDiv.innerHTML = '⚠️ Sistema de Seguridad: DESHABILITADO';
+            }
+        }
+        
+        function showResult(elementId, message, type) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.innerHTML = `<div class="result ${type}">${message}</div>`;
+        }
+        
+        async function testUrl() {
+            const url = document.getElementById('test-url').value;
+            if (!url) {
+                showResult('test-result', 'Por favor ingresa una URL', 'error');
+                return;
+            }
+            
+            log(`Probando URL: ${url}`);
+            
+            // Simular validación de seguridad
+            const isLocal = isLocalUrl(url);
+            
+            if (securityEnabled && !isLocal) {
+                const message = `❌ URL BLOQUEADA: ${url} - Acceso a Internet no permitido`;
+                showResult('test-result', message, 'error');
+                log(message, 'error');
+            } else {
+                const message = `✅ URL PERMITIDA: ${url}`;
+                showResult('test-result', message, 'success');
+                log(message, 'success');
+            }
+        }
+        
+        function testQuickUrl(url) {
+            document.getElementById('test-url').value = url;
+            testUrl();
+        }
+        
+        function isLocalUrl(url) {
+            const localPatterns = [
+                /^file:\/\//i,
+                /^https?:\/\/localhost/i,
+                /^https?:\/\/127\./i,
+                /^https?:\/\/192\.168\./i,
+                /^https?:\/\/10\./i,
+                /^https?:\/\/172\.(1[6-9]|2[0-9]|3[01])\./i
+            ];
+            
+            return localPatterns.some(pattern => pattern.test(url));
+        }
+        
+        function toggleSecurity() {
+            securityEnabled = !securityEnabled;
+            updateSecurityStatus();
+            const status = securityEnabled ? 'HABILITADO' : 'DESHABILITADO';
+            const message = `🔄 Sistema de seguridad ${status}`;
+            showResult('security-controls-result', message, securityEnabled ? 'success' : 'warning');
+            log(message, securityEnabled ? 'success' : 'warning');
+        }
+        
+        function emergencyDisable() {
+            securityEnabled = false;
+            updateSecurityStatus();
+            const message = '🚨 EMERGENCIA: Sistema de seguridad DESHABILITADO';
+            showResult('security-controls-result', message, 'error');
+            log(message, 'error');
+        }
+        
+        function emergencyMaxSecurity() {
+            securityEnabled = true;
+            updateSecurityStatus();
+            const message = '🔒 EMERGENCIA: Seguridad máxima ACTIVADA';
+            showResult('security-controls-result', message, 'success');
+            log(message, 'success');
+        }
+        
+        function getSecurityStats() {
+            const stats = {
+                enabled: securityEnabled,
+                blockedRequests: Math.floor(Math.random() * 50),
+                allowedRequests: Math.floor(Math.random() * 200),
+                securityLevel: securityEnabled ? 'MÁXIMO' : 'DESHABILITADO'
+            };
+            
+            const message = `📊 Estadísticas: Habilitado: ${stats.enabled}, Bloqueadas: ${stats.blockedRequests}, Permitidas: ${stats.allowedRequests}, Nivel: ${stats.securityLevel}`;
+            showResult('security-controls-result', message, 'info');
+            log(message);
+        }
+        
+        function clearLog() {
+            const logDiv = document.getElementById('activity-log');
+            logDiv.innerHTML = '<div>🚀 Log limpiado</div>';
+        }
+        
+        // Inicializar
+        log('🔒 Sistema de pruebas de seguridad cargado');
+        updateSecurityStatus();
+    </script>
+</body>
+</html>

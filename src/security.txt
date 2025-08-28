@@ -1,0 +1,178 @@
+Contact: mailto:security@navegador-team.com
+Contact: https://github.com/navegador-team/navegador-pruebas-locales/security/advisories/new
+Expires: 2025-12-31T23:59:59.000Z
+Encryption: https://keys.openpgp.org/vks/v1/by-fingerprint/ABCD1234EFGH5678IJKL9012MNOP3456QRST7890
+Preferred-Languages: es, en
+Canonical: https://navegador-team.com/.well-known/security.txt
+Policy: https://github.com/navegador-team/navegador-pruebas-locales/blob/main/SECURITY.md
+Acknowledgments: https://github.com/navegador-team/navegador-pruebas-locales/blob/main/SECURITY.md#acknowledgments
+Hiring: https://navegador-team.com/careers
+
+# Navegador de Pruebas Locales - Security Policy
+
+## Reporting Security Vulnerabilities
+
+We take security seriously. If you discover a security vulnerability in the Navegador de Pruebas Locales, please report it responsibly:
+
+### Preferred Method
+- Email: security@navegador-team.com
+- Subject: [SECURITY] Brief description of the vulnerability
+- Include: Detailed description, steps to reproduce, potential impact
+
+### GitHub Security Advisories
+- Use: https://github.com/navegador-team/navegador-pruebas-locales/security/advisories/new
+- For: Public disclosure after coordination
+
+### What to Include
+1. Description of the vulnerability
+2. Steps to reproduce the issue
+3. Potential impact and severity
+4. Suggested fix (if you have one)
+5. Your contact information for follow-up
+
+### What NOT to Include
+- Do not publicly disclose the vulnerability before we've had a chance to address it
+- Do not test the vulnerability on systems you don't own
+- Do not access or modify data that doesn't belong to you
+
+## Response Timeline
+
+- **Acknowledgment**: Within 48 hours
+- **Initial Assessment**: Within 7 days
+- **Status Updates**: Every 14 days until resolved
+- **Resolution**: Varies by complexity and severity
+
+## Scope
+
+### In Scope
+- Navegador de Pruebas Locales application (all versions)
+- Official documentation and websites
+- Build and deployment processes
+- Dependencies and third-party integrations
+
+### Out of Scope
+- Social engineering attacks
+- Physical attacks
+- Attacks requiring physical access to user devices
+- Issues in third-party services not under our control
+- Vulnerabilities in outdated versions (older than 6 months)
+
+## Security Features
+
+### Current Protections
+- URL validation (localhost/127.0.0.1 only)
+- Content Security Policy (CSP)
+- Sandboxed web content
+- Input sanitization
+- Secure file handling
+- Encrypted local storage
+- Audit logging
+
+### Threat Model
+- Malicious web content
+- Local file system access
+- Network-based attacks
+- Code injection
+- Data exfiltration
+- Privilege escalation
+
+## Responsible Disclosure
+
+We follow responsible disclosure practices:
+
+1. **Report received** - We acknowledge receipt
+2. **Investigation** - We investigate and validate
+3. **Fix development** - We develop and test a fix
+4. **Coordinated disclosure** - We work with you on timing
+5. **Public disclosure** - After fix is deployed
+6. **Recognition** - We credit researchers (if desired)
+
+## Bug Bounty
+
+Currently, we do not offer a formal bug bounty program, but we:
+- Acknowledge security researchers in our documentation
+- Provide public recognition for responsible disclosure
+- Consider contributions for future bounty programs
+
+## Security Best Practices for Users
+
+### Installation
+- Download only from official sources
+- Verify checksums and signatures
+- Keep the application updated
+- Use official installers
+
+### Usage
+- Only navigate to trusted local content
+- Be cautious with file uploads
+- Regularly review security logs
+- Report suspicious behavior
+
+### Configuration
+- Enable security features
+- Use strong passwords for databases
+- Limit file system access
+- Configure firewall rules appropriately
+
+## Security Updates
+
+### Update Policy
+- Critical security fixes: Immediate release
+- High severity: Within 7 days
+- Medium severity: Next regular release
+- Low severity: Planned maintenance window
+
+### Notification Channels
+- GitHub Security Advisories
+- Release notes
+- Email notifications (if subscribed)
+- In-app notifications
+
+## Contact Information
+
+### Security Team
+- Primary: security@navegador-team.com
+- Response time: 48 hours maximum
+- Languages: Spanish, English
+
+### PGP Key
+```
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+[PGP key would be here in production]
+-----END PGP PUBLIC KEY BLOCK-----
+```
+
+### Alternative Contacts
+- GitHub: @navegador-security-team
+- Signal: Available upon request for sensitive communications
+
+## Legal
+
+### Safe Harbor
+We will not pursue legal action against security researchers who:
+- Follow responsible disclosure practices
+- Do not access or modify user data
+- Do not disrupt our services
+- Act in good faith
+
+### Limitations
+- Testing must be limited to your own installations
+- Do not test on production systems
+- Respect user privacy and data protection laws
+- Follow applicable local and international laws
+
+## Acknowledgments
+
+We thank the following security researchers for their responsible disclosure:
+
+[This section would list researchers who have helped improve security]
+
+## Version History
+
+- v1.0.0 (2024-01-01): Initial security policy
+- Last updated: 2024-01-01
+- Next review: 2024-07-01
+
+---
+
+This security.txt file follows RFC 9116 standards and provides clear guidance for security researchers and users.

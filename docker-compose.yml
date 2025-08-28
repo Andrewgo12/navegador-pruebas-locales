@@ -1,0 +1,133 @@
+version: '3.8'
+
+services:
+  navegador-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: navegador-pruebas-locales
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+      - "8080:8080"
+    volumes:
+      - navegador_data:/app/data
+      - navegador_logs:/app/logs
+      - navegador_config:/app/config
+      - navegador_profiles:/app/profiles
+      - ./examples:/app/examples:ro
+    environment:
+      - NODE_ENV=production
+      - RUST_LOG=info
+      - DATABASE_URL=sqlite:///app/data/navegador.db
+      - LOG_LEVEL=info
+      - SECURITY_MODE=strict
+      - PROFILE_PATH=/app/profiles
+      - CONFIG_PATH=/app/config
+    networks:
+      - navegador-network
+    healthcheck:
+      test: ["CMD", "./healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=100m
+      - /var/run:noexec,nosuid,size=50m
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+
+  # PostgreSQL for testing (optional)
+  postgres:
+    image: postgres:15-alpine
+    container_name: navegador-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=testdb
+      - POSTGRES_USER=testuser
+      - POSTGRES_PASSWORD=testpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./examples/sql:/docker-entrypoint-initdb.d:ro
+    networks:
+      - navegador-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser -d testdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MySQL for testing (optional)
+  mysql:
+    image: mysql:8.0
+    container_name: navegador-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=testdb
+      - MYSQL_USER=testuser
+      - MYSQL_PASSWORD=testpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./examples/sql:/docker-entrypoint-initdb.d:ro
+    networks:
+      - navegador-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for caching (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: navegador-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - navegador-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+networks:
+  navegador-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  navegador_data:
+    driver: local
+  navegador_logs:
+    driver: local
+  navegador_config:
+    driver: local
+  navegador_profiles:
+    driver: local
+  postgres_data:
+    driver: local
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local

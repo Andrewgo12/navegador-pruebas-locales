@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador de Base de Datos - Navegador de Pruebas Locales</title>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles/main.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .db-admin {
+            display: flex;
+            height: 100vh;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: #252526;
+            border-right: 1px solid #3e3e42;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid #3e3e42;
+            background: #2d2d30;
+        }
+        
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            margin: 0;
+        }
+        
+        .connections-list {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        
+        .connection-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .connection-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .connection-item.active {
+            background: rgba(0, 122, 204, 0.2);
+            border: 1px solid #007acc;
+        }
+        
+        .connection-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .connection-name {
+            font-weight: 500;
+            color: #ffffff;
+            font-size: 14px;
+        }
+        
+        .connection-path {
+            font-size: 11px;
+            color: #888;
+            font-family: 'Consolas', monospace;
+        }
+        
+        .connection-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4caf50;
+        }
+        
+        .connection-status.disconnected {
+            background: #f44336;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .content-header {
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .content-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .content-title h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .content-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #3c3c3c;
+            border: 1px solid #5a5a5a;
+            border-radius: 4px;
+            color: #d4d4d4;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: #4a4a4a;
+            border-color: #6a6a6a;
+        }
+        
+        .btn-primary {
+            background: #007acc;
+            border-color: #005a9e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #005a9e;
+        }
+        
+        .btn-success {
+            background: #4caf50;
+            border-color: #388e3c;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #388e3c;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            border-color: #c0392b;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .content-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .tabs-container {
+            display: flex;
+            border-bottom: 1px solid #3e3e42;
+            margin-bottom: 20px;
+        }
+        
+        .tab-button {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        
+        .tab-button:hover {
+            color: #d4d4d4;
+        }
+        
+        .tab-button.active {
+            color: #007acc;
+            border-bottom-color: #007acc;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        
+        .table-card {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            padding: 16px;
+        }
+        
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .table-name {
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 16px;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .action-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+            min-width: auto;
+        }
+        
+        .table-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .table-stat {
+            text-align: center;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        
+        .table-stat-value {
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 14px;
+        }
+        
+        .table-stat-label {
+            font-size: 10px;
+            color: #888;
+        }
+        
+        .query-editor {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .editor-header {
+            background: #2d2d30;
+            padding: 12px 16px;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .editor-title {
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .editor-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .query-textarea {
+            width: 100%;
+            height: 200px;
+            background: #1e1e1e;
+            border: none;
+            color: #d4d4d4;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            padding: 16px;
+            resize: vertical;
+            outline: none;
+        }
+        
+        .results-container {
+            margin-top: 20px;
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .results-header {
+            background: #2d2d30;
+            padding: 12px 16px;
+            border-bottom: 1px solid #3e3e42;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .results-table {
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .results-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #3e3e42;
+            font-size: 13px;
+        }
+        
+        .results-table th {
+            background: #2d2d30;
+            font-weight: 600;
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+        }
+        
+        .results-table td {
+            color: #d4d4d4;
+            font-family: 'Consolas', monospace;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 10001;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .notification.success {
+            background: #4caf50;
+        }
+        
+        .notification.error {
+            background: #f44336;
+        }
+        
+        .notification.info {
+            background: #2196f3;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="db-admin">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">
+                    <span>🗄️</span>
+                    Conexiones
+                </h2>
+            </div>
+            <div class="connections-list" id="connections-list">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <div style="padding: 16px; border-top: 1px solid #3e3e42;">
+                <button class="btn btn-primary" onclick="createNewConnection()" style="width: 100%;">
+                    <span>➕</span>
+                    Nueva Conexión
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-header">
+                <div class="content-title">
+                    <span>📊</span>
+                    <h1 id="content-title">Administrador de Base de Datos</h1>
+                </div>
+                <div class="content-actions">
+                    <button class="btn" onclick="refreshData()">
+                        <span>🔄</span>
+                        Actualizar
+                    </button>
+                    <button class="btn btn-success" onclick="runMigrations()">
+                        <span>⚡</span>
+                        Migrar
+                    </button>
+                    <button class="btn btn-primary" onclick="goBack()">
+                        <span>←</span>
+                        Volver
+                    </button>
+                </div>
+            </div>
+            
+            <div class="content-body">
+                <!-- Tabs -->
+                <div class="tabs-container">
+                    <button class="tab-button active" onclick="showTab('overview')">📊 Resumen</button>
+                    <button class="tab-button" onclick="showTab('tables')">📋 Tablas</button>
+                    <button class="tab-button" onclick="showTab('query')">⚡ Consultas</button>
+                    <button class="tab-button" onclick="showTab('migrations')">🔄 Migraciones</button>
+                </div>
+                
+                <!-- Overview Tab -->
+                <div class="tab-content active" id="overview-tab">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-tables">0</div>
+                            <div class="stat-label">Tablas Totales</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-columns">0</div>
+                            <div class="stat-label">Columnas Totales</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-indexes">0</div>
+                            <div class="stat-label">Índices Totales</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="schema-version">0</div>
+                            <div class="stat-label">Versión Esquema</div>
+                        </div>
+                    </div>
+                    
+                    <div class="query-editor">
+                        <div class="editor-header">
+                            <span class="editor-title">Información de Conexión</span>
+                        </div>
+                        <div style="padding: 16px;">
+                            <div id="connection-info">
+                                <p>Selecciona una conexión para ver detalles</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tables Tab -->
+                <div class="tab-content" id="tables-tab">
+                    <div class="tables-grid" id="tables-grid">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                </div>
+                
+                <!-- Query Tab -->
+                <div class="tab-content" id="query-tab">
+                    <div class="query-editor">
+                        <div class="editor-header">
+                            <span class="editor-title">Editor de Consultas SQL</span>
+                            <div class="editor-actions">
+                                <button class="btn btn-primary" onclick="executeQuery()">
+                                    <span>▶️</span>
+                                    Ejecutar
+                                </button>
+                                <button class="btn" onclick="clearQuery()">
+                                    <span>🗑️</span>
+                                    Limpiar
+                                </button>
+                            </div>
+                        </div>
+                        <textarea 
+                            class="query-textarea" 
+                            id="query-editor"
+                            placeholder="Escribe tu consulta SQL aquí...&#10;&#10;Ejemplo:&#10;SELECT * FROM navigation_history LIMIT 10;"
+                        ></textarea>
+                    </div>
+                    
+                    <div class="results-container" id="query-results" style="display: none;">
+                        <div class="results-header">
+                            Resultados de la Consulta
+                        </div>
+                        <div class="results-table" id="results-table">
+                            <!-- Se llena dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Migrations Tab -->
+                <div class="tab-content" id="migrations-tab">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="applied-migrations">0</div>
+                            <div class="stat-label">Migraciones Aplicadas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="pending-migrations">0</div>
+                            <div class="stat-label">Migraciones Pendientes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="current-version">0</div>
+                            <div class="stat-label">Versión Actual</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="latest-version">0</div>
+                            <div class="stat-label">Última Versión</div>
+                        </div>
+                    </div>
+                    
+                    <div class="query-editor">
+                        <div class="editor-header">
+                            <span class="editor-title">Estado de Migraciones</span>
+                            <div class="editor-actions">
+                                <button class="btn btn-success" onclick="applyMigrations()">
+                                    <span>⬆️</span>
+                                    Aplicar Pendientes
+                                </button>
+                                <button class="btn btn-danger" onclick="rollbackMigrations()">
+                                    <span>⬇️</span>
+                                    Rollback
+                                </button>
+                            </div>
+                        </div>
+                        <div style="padding: 16px;">
+                            <div id="migrations-list">
+                                <!-- Se llena dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="scripts/database-admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Navegador de Pruebas Locales",
+  "version": "1.0.0",
+  "identifier": "com.localtestbrowser.app",
+  "build": {
+    "frontendDist": "../src",
+    "beforeDevCommand": "",
+    "beforeBuildCommand": ""
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Navegador de Pruebas Locales - Navegador Independiente",
+        "width": 1600,
+        "height": 1000,
+        "minWidth": 1200,
+        "minHeight": 800,
+        "resizable": true,
+        "maximizable": true,
+        "minimizable": true,
+        "closable": true,
+        "center": true,
+        "fullscreen": false,
+        "decorations": true,
+        "transparent": false,
+        "alwaysOnTop": false,
+        "dragDropEnabled": true,
+        "skipTaskbar": false,
+        "theme": "dark",
+        "titleBarStyle": "default",
+        "hiddenTitle": false,
+        "acceptFirstMouse": false,
+        "tabbingIdentifier": "local-test-browser",
+        "url": "index.html",
+        "dragDropEnabled": true,
+        "focus": true,
+        "visible": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* file:; img-src 'self' data: blob: file:; font-src 'self' data:; media-src 'self' data: blob: file:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' file: http://127.0.0.1:* http://localhost:*",
+      "freezePrototype": true,
+      "dangerousDisableAssetCspModification": false,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$RESOURCE/*", "$DOCUMENT/*", "$DESKTOP/*", "$DOWNLOAD/*"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "publisher": "Navegador Team",
+    "copyright": "Copyright © 2024 Navegador Team. Todos los derechos reservados.",
+    "category": "DeveloperTool",
+    "shortDescription": "Navegador seguro para desarrollo local",
+    "longDescription": "Navegador de escritorio independiente especializado en desarrollo local y testing de aplicaciones web. Incluye todas las funcionalidades de un navegador moderno con máxima seguridad para desarrollo.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "externalBin": [],
+    "resources": ["../src/styles/*", "../src/scripts/*", "../src/components/*"],
+    "linux": {
+      "deb": {
+        "depends": ["libwebkit2gtk-4.0-37", "libgtk-3-0"]
+      }
+    },
+    "macOS": {
+      "frameworks": [],
+      "minimumSystemVersion": "10.13",
+      "exceptionDomain": "localhost"
+    },
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "",
+      "wix": {
+        "language": "es-ES"
+      },
+      "nsis": {
+        "displayLanguageSelector": true,
+        "languages": ["English", "Spanish"],
+        "installerIcon": "icons/icon.ico",
+        "installMode": "perMachine"
+      }
+    }
+  },
+  "plugins": {
+    "log": {
+      "level": "info",
+      "targets": "stdout"
+    },
+    "dialog": {
+      "all": false,
+      "open": true,
+      "save": true,
+      "message": true,
+      "ask": true,
+      "confirm": true
+    },
+    "fs": {
+      "all": false,
+      "readFile": true,
+      "writeFile": true,
+      "readDir": true,
+      "copyFile": true,
+      "createDir": true,
+      "removeDir": true,
+      "removeFile": true,
+      "renameFile": true,
+      "exists": true,
+      "scope": ["$DOCUMENT/*", "$DESKTOP/*", "$DOWNLOAD/*", "$HOME/Documents/*", "$APPDATA/*", "$LOCALDATA/*", "$TEMP/*"]
+    },
+    "shell": {
+      "all": false,
+      "open": "^(file://|http://127\\.0\\.0\\.1|http://localhost|https://127\\.0\\.0\\.1|https://localhost)",
+      "scope": [
+        {
+          "name": "open-local",
+          "cmd": "open",
+          "args": ["file://*", "http://127.0.0.1:*", "http://localhost:*"]
+        }
+      ]
+    }
+  }
+}

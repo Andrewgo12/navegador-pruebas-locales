@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descargas - Navegador de Desarrollo</title>
+    <link rel="stylesheet" href="styles/browser.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .downloads-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .downloads-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color, #555);
+        }
+
+        .downloads-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .downloads-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary, #2d2d2d);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color, #555);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent-color, #007acc);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .downloads-list {
+            background: var(--bg-secondary, #2d2d2d);
+            border-radius: 8px;
+            border: 1px solid var(--border-color, #555);
+            overflow: hidden;
+        }
+
+        .download-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color, #444);
+            transition: background-color 0.2s ease;
+        }
+
+        .download-item:last-child {
+            border-bottom: none;
+        }
+
+        .download-item:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .download-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .download-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .download-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary, #fff);
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .download-url {
+            font-size: 12px;
+            color: var(--text-secondary, #ccc);
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .download-progress {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--bg-tertiary, #3d3d3d);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color, #007acc);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 11px;
+            color: var(--text-secondary, #ccc);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .download-info {
+            display: flex;
+            gap: 16px;
+            font-size: 11px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .download-status {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-width: 80px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-downloading {
+            background: rgba(0, 122, 204, 0.2);
+            color: var(--accent-color, #007acc);
+        }
+
+        .status-completed {
+            background: rgba(81, 207, 102, 0.2);
+            color: var(--success-color, #51cf66);
+        }
+
+        .status-paused {
+            background: rgba(254, 202, 87, 0.2);
+            color: var(--warning-color, #feca57);
+        }
+
+        .status-error {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--error-color, #ff6b6b);
+        }
+
+        .status-cancelled {
+            background: rgba(153, 153, 153, 0.2);
+            color: var(--text-secondary, #999);
+        }
+
+        .download-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .download-action {
+            background: var(--bg-tertiary, #3d3d3d);
+            border: 1px solid var(--border-color, #555);
+            color: var(--text-primary, #fff);
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .download-action:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .download-action.primary {
+            background: var(--accent-color, #007acc);
+            border-color: var(--accent-color, #007acc);
+        }
+
+        .download-action.primary:hover {
+            background: var(--accent-hover, #0056b3);
+        }
+
+        .download-action.danger {
+            background: var(--error-color, #ff6b6b);
+            border-color: var(--error-color, #ff6b6b);
+        }
+
+        .download-action.danger:hover {
+            background: #e55555;
+        }
+
+        .no-downloads {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .no-downloads-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .speed-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .speed-icon {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-color, #007acc);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .download-details {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color, #444);
+            font-size: 11px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .download-details.visible {
+            display: block;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color, #555);
+            background: var(--bg-secondary, #2d2d2d);
+            color: var(--text-primary, #fff);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--accent-color, #007acc);
+            border-color: var(--accent-color, #007acc);
+        }
+
+        .search-input {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color, #555);
+            border-radius: 20px;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #fff);
+            font-size: 14px;
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="downloads-container">
+        <div class="downloads-header">
+            <h1>📥 Gestor de Descargas</h1>
+            <div class="downloads-actions">
+                <input type="text" class="search-input" id="searchInput" placeholder="Buscar descargas...">
+                <button class="action-btn btn-secondary" onclick="clearCompleted()">🗑️ Limpiar completadas</button>
+                <button class="action-btn btn-danger" onclick="clearAll()">🗑️ Limpiar todo</button>
+            </div>
+        </div>
+
+        <div class="downloads-stats" id="downloadStats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalDownloads">0</div>
+                <div class="stat-label">Total de descargas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="activeDownloads">0</div>
+                <div class="stat-label">Activas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="completedDownloads">0</div>
+                <div class="stat-label">Completadas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalSize">0 MB</div>
+                <div class="stat-label">Tamaño total</div>
+            </div>
+        </div>
+
+        <div class="filter-controls">
+            <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">Todas</button>
+            <button class="filter-btn" data-filter="downloading" onclick="setFilter('downloading')">Descargando</button>
+            <button class="filter-btn" data-filter="completed" onclick="setFilter('completed')">Completadas</button>
+            <button class="filter-btn" data-filter="paused" onclick="setFilter('paused')">Pausadas</button>
+            <button class="filter-btn" data-filter="error" onclick="setFilter('error')">Con errores</button>
+        </div>
+
+        <div class="downloads-list">
+            <div class="no-downloads" id="noDownloads">
+                <div class="no-downloads-icon">📥</div>
+                <div>No hay descargas</div>
+                <div style="font-size: 13px; margin-top: 8px;">Las descargas aparecerán aquí automáticamente</div>
+            </div>
+            <div id="downloadsList"></div>
+        </div>
+    </div>
+
+    <script>
+        let downloadManager = null;
+        let downloads = new Map();
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Conectar con el navegador principal
+            if (window.parent && window.parent.nativeBrowser) {
+                downloadManager = window.parent.nativeBrowser;
+                await loadDownloads();
+                setupEventListeners();
+                
+                // Actualizar cada segundo
+                setInterval(updateDownloads, 1000);
+            }
+        });
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', debounce(filterDownloads, 300));
+            
+            // Escuchar eventos de descarga del navegador principal
+            if (window.parent) {
+                window.parent.addEventListener('download-started', handleDownloadEvent);
+                window.parent.addEventListener('download-progress', handleDownloadEvent);
+                window.parent.addEventListener('download-completed', handleDownloadEvent);
+                window.parent.addEventListener('download-paused', handleDownloadEvent);
+                window.parent.addEventListener('download-cancelled', handleDownloadEvent);
+                window.parent.addEventListener('download-error', handleDownloadEvent);
+            }
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        async function loadDownloads() {
+            try {
+                if (downloadManager.isNativeApp) {
+                    // Cargar desde backend
+                    const downloadsList = await window.__TAURI__.core.invoke('get_all_downloads');
+                    downloadsList.forEach(download => {
+                        downloads.set(download.id, download);
+                    });
+                } else {
+                    // Cargar desde localStorage
+                    const stored = localStorage.getItem('browserDownloads');
+                    if (stored) {
+                        const downloadsList = JSON.parse(stored);
+                        downloadsList.forEach(download => {
+                            downloads.set(download.id, download);
+                        });
+                    }
+                }
+                
+                renderDownloads();
+                updateStats();
+            } catch (error) {
+                console.error('Error cargando descargas:', error);
+            }
+        }
+
+        function handleDownloadEvent(event) {
+            const download = event.detail;
+            downloads.set(download.id, download);
+            renderDownloads();
+            updateStats();
+        }
+
+        function renderDownloads() {
+            const container = document.getElementById('downloadsList');
+            const noDownloads = document.getElementById('noDownloads');
+            
+            const filteredDownloads = filterDownloadsByStatus();
+            
+            if (filteredDownloads.length === 0) {
+                container.innerHTML = '';
+                noDownloads.style.display = 'block';
+                return;
+            }
+            
+            noDownloads.style.display = 'none';
+            
+            container.innerHTML = filteredDownloads.map(download => `
+                <div class="download-item" data-id="${download.id}">
+                    <div class="download-icon">
+                        ${getFileIcon(download.filename)}
+                    </div>
+                    <div class="download-content">
+                        <div class="download-name" title="${download.filename}">${download.filename}</div>
+                        <div class="download-url" title="${download.url}">${download.url}</div>
+                        
+                        ${download.status === 'downloading' ? `
+                            <div class="download-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${getProgressPercentage(download)}%"></div>
+                                </div>
+                                <div class="progress-text">${getProgressPercentage(download).toFixed(1)}%</div>
+                            </div>
+                            <div class="download-info">
+                                <span>${formatBytes(download.received_bytes)} / ${formatBytes(download.total_bytes)}</span>
+                                <div class="speed-indicator">
+                                    <div class="speed-icon"></div>
+                                    <span>${formatBytes(download.speed)}/s</span>
+                                </div>
+                                <span>ETA: ${formatETA(download)}</span>
+                            </div>
+                        ` : `
+                            <div class="download-info">
+                                <span>${formatBytes(download.total_bytes || download.received_bytes)}</span>
+                                <span>${formatDate(download.start_time)}</span>
+                                ${download.end_time ? `<span>Completado: ${formatDate(download.end_time)}</span>` : ''}
+                            </div>
+                        `}
+                        
+                        <div class="download-details" id="details-${download.id}">
+                            <div class="detail-row">
+                                <span>ID:</span>
+                                <span>${download.id}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span>Ruta:</span>
+                                <span>${download.file_path}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span>Tipo MIME:</span>
+                                <span>${download.mime_type || 'Desconocido'}</span>
+                            </div>
+                            ${download.error ? `
+                                <div class="detail-row">
+                                    <span>Error:</span>
+                                    <span style="color: var(--error-color, #ff6b6b)">${download.error}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="download-status">
+                        <div class="status-badge status-${download.status}">${getStatusText(download.status)}</div>
+                    </div>
+                    
+                    <div class="download-actions">
+                        ${getActionButtons(download)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterDownloadsByStatus() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            let filtered = Array.from(downloads.values());
+            
+            // Filtrar por estado
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(download => download.status === currentFilter);
+            }
+            
+            // Filtrar por búsqueda
+            if (query) {
+                filtered = filtered.filter(download => 
+                    download.filename.toLowerCase().includes(query) ||
+                    download.url.toLowerCase().includes(query)
+                );
+            }
+            
+            // Ordenar por fecha de inicio (más recientes primero)
+            return filtered.sort((a, b) => b.start_time - a.start_time);
+        }
+
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const iconMap = {
+                'pdf': '📄',
+                'doc': '📝', 'docx': '📝',
+                'xls': '📊', 'xlsx': '📊',
+                'ppt': '📽️', 'pptx': '📽️',
+                'zip': '🗜️', 'rar': '🗜️', '7z': '🗜️',
+                'jpg': '🖼️', 'jpeg': '🖼️', 'png': '🖼️', 'gif': '🖼️',
+                'mp4': '🎬', 'avi': '🎬', 'mkv': '🎬',
+                'mp3': '🎵', 'wav': '🎵', 'flac': '🎵',
+                'exe': '⚙️', 'msi': '⚙️',
+                'html': '🌐', 'css': '🎨', 'js': '📜'
+            };
+            return iconMap[ext] || '📄';
+        }
+
+        function getProgressPercentage(download) {
+            if (!download.total_bytes || download.total_bytes === 0) return 0;
+            return (download.received_bytes / download.total_bytes) * 100;
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function formatETA(download) {
+            if (!download.speed || download.speed === 0) return 'Calculando...';
+            const remaining = download.total_bytes - download.received_bytes;
+            const seconds = remaining / download.speed;
+            
+            if (seconds < 60) return `${Math.round(seconds)}s`;
+            if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
+            return `${Math.round(seconds / 3600)}h`;
+        }
+
+        function formatDate(timestamp) {
+            return new Date(timestamp).toLocaleString('es-ES');
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'Pendiente',
+                'downloading': 'Descargando',
+                'paused': 'Pausada',
+                'completed': 'Completada',
+                'cancelled': 'Cancelada',
+                'error': 'Error'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getActionButtons(download) {
+            let buttons = [];
+            
+            switch (download.status) {
+                case 'downloading':
+                    buttons.push(`<button class="download-action" onclick="pauseDownload('${download.id}')">⏸️ Pausar</button>`);
+                    buttons.push(`<button class="download-action danger" onclick="cancelDownload('${download.id}')">❌ Cancelar</button>`);
+                    break;
+                    
+                case 'paused':
+                    buttons.push(`<button class="download-action primary" onclick="resumeDownload('${download.id}')">▶️ Reanudar</button>`);
+                    buttons.push(`<button class="download-action danger" onclick="cancelDownload('${download.id}')">❌ Cancelar</button>`);
+                    break;
+                    
+                case 'completed':
+                    buttons.push(`<button class="download-action primary" onclick="openFile('${download.file_path}')">📂 Abrir</button>`);
+                    buttons.push(`<button class="download-action" onclick="showInFolder('${download.file_path}')">📁 Mostrar</button>`);
+                    break;
+                    
+                case 'error':
+                case 'cancelled':
+                    buttons.push(`<button class="download-action primary" onclick="retryDownload('${download.id}')">🔄 Reintentar</button>`);
+                    break;
+            }
+            
+            buttons.push(`<button class="download-action" onclick="toggleDetails('${download.id}')">ℹ️ Detalles</button>`);
+            buttons.push(`<button class="download-action danger" onclick="removeDownload('${download.id}')">🗑️ Eliminar</button>`);
+            
+            return buttons.join('');
+        }
+
+        function updateStats() {
+            const stats = {
+                total: downloads.size,
+                active: 0,
+                completed: 0,
+                totalSize: 0
+            };
+            
+            for (const download of downloads.values()) {
+                if (download.status === 'downloading') stats.active++;
+                if (download.status === 'completed') stats.completed++;
+                stats.totalSize += download.received_bytes || 0;
+            }
+            
+            document.getElementById('totalDownloads').textContent = stats.total;
+            document.getElementById('activeDownloads').textContent = stats.active;
+            document.getElementById('completedDownloads').textContent = stats.completed;
+            document.getElementById('totalSize').textContent = formatBytes(stats.totalSize);
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            
+            // Actualizar botones
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+            
+            renderDownloads();
+        }
+
+        function filterDownloads() {
+            renderDownloads();
+        }
+
+        async function pauseDownload(id) {
+            try {
+                if (downloadManager.isNativeApp) {
+                    await window.__TAURI__.core.invoke('pause_download', { downloadId: id });
+                } else {
+                    // Simulación local
+                    const download = downloads.get(id);
+                    if (download) {
+                        download.status = 'paused';
+                        renderDownloads();
+                    }
+                }
+            } catch (error) {
+                console.error('Error pausando descarga:', error);
+            }
+        }
+
+        async function resumeDownload(id) {
+            try {
+                if (downloadManager.isNativeApp) {
+                    await window.__TAURI__.core.invoke('resume_download', { downloadId: id });
+                } else {
+                    // Simulación local
+                    const download = downloads.get(id);
+                    if (download) {
+                        download.status = 'downloading';
+                        renderDownloads();
+                    }
+                }
+            } catch (error) {
+                console.error('Error reanudando descarga:', error);
+            }
+        }
+
+        async function cancelDownload(id) {
+            if (!confirm('¿Cancelar esta descarga?')) return;
+            
+            try {
+                if (downloadManager.isNativeApp) {
+                    await window.__TAURI__.core.invoke('cancel_download', { downloadId: id });
+                } else {
+                    // Simulación local
+                    const download = downloads.get(id);
+                    if (download) {
+                        download.status = 'cancelled';
+                        renderDownloads();
+                    }
+                }
+            } catch (error) {
+                console.error('Error cancelando descarga:', error);
+            }
+        }
+
+        async function removeDownload(id) {
+            if (!confirm('¿Eliminar esta descarga del historial?')) return;
+            
+            try {
+                if (downloadManager.isNativeApp) {
+                    await window.__TAURI__.core.invoke('remove_download', { downloadId: id, deleteFile: false });
+                }
+                
+                downloads.delete(id);
+                renderDownloads();
+                updateStats();
+            } catch (error) {
+                console.error('Error eliminando descarga:', error);
+            }
+        }
+
+        async function showInFolder(filePath) {
+            try {
+                if (downloadManager.isNativeApp) {
+                    await window.__TAURI__.core.invoke('open_download_folder', { filePath });
+                } else {
+                    alert('Función disponible solo en la aplicación nativa');
+                }
+            } catch (error) {
+                console.error('Error abriendo carpeta:', error);
+            }
+        }
+
+        function openFile(filePath) {
+            if (downloadManager.isNativeApp) {
+                // Abrir archivo con aplicación predeterminada
+                window.__TAURI__.core.invoke('open_file', { filePath });
+            } else {
+                alert('Función disponible solo en la aplicación nativa');
+            }
+        }
+
+        function retryDownload(id) {
+            const download = downloads.get(id);
+            if (download) {
+                // Reiniciar descarga
+                download.status = 'pending';
+                download.received_bytes = 0;
+                download.error = null;
+                renderDownloads();
+                
+                // Aquí se reanudaría la descarga real
+                if (downloadManager.isNativeApp) {
+                    window.__TAURI__.core.invoke('start_download', {
+                        url: download.url,
+                        filename: download.filename,
+                        savePath: download.file_path
+                    });
+                }
+            }
+        }
+
+        function toggleDetails(id) {
+            const details = document.getElementById(`details-${id}`);
+            details.classList.toggle('visible');
+        }
+
+        function clearCompleted() {
+            if (!confirm('¿Eliminar todas las descargas completadas?')) return;
+            
+            const completedIds = Array.from(downloads.entries())
+                .filter(([id, download]) => download.status === 'completed')
+                .map(([id]) => id);
+            
+            completedIds.forEach(id => downloads.delete(id));
+            renderDownloads();
+            updateStats();
+        }
+
+        function clearAll() {
+            if (!confirm('¿Eliminar todas las descargas? Esta acción no se puede deshacer.')) return;
+            
+            downloads.clear();
+            renderDownloads();
+            updateStats();
+        }
+
+        function updateDownloads() {
+            // Actualizar descargas activas
+            for (const download of downloads.values()) {
+                if (download.status === 'downloading') {
+                    // Simular progreso para demo
+                    if (!downloadManager.isNativeApp) {
+                        download.received_bytes = Math.min(
+                            download.received_bytes + Math.random() * 1024 * 100,
+                            download.total_bytes
+                        );
+                        
+                        if (download.received_bytes >= download.total_bytes) {
+                            download.status = 'completed';
+                            download.end_time = Date.now();
+                        }
+                    }
+                }
+            }
+            
+            if (downloads.size > 0) {
+                renderDownloads();
+                updateStats();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{
+  "name": "Navegador Profesional",
+  "short_name": "NavPro",
+  "description": "Navegador web profesional con herramientas avanzadas de desarrollo y productividad",
+  "version": "1.0.0",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#007acc",
+  "background_color": "#1a1a1a",
+  "lang": "es",
+  "scope": "/",
+  "categories": ["productivity", "developer", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "16x16 32x32 48x48",
+      "type": "image/x-icon",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Navegador Profesional - Vista de Escritorio"
+    },
+    {
+      "src": "/screenshot-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Navegador Profesional - Vista Móvil"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nueva Pestaña",
+      "short_name": "Nueva",
+      "description": "Abrir una nueva pestaña",
+      "url": "/?action=new-tab",
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "32x32",
+          "type": "image/x-icon"
+        }
+      ]
+    },
+    {
+      "name": "Modo Incógnito",
+      "short_name": "Incógnito",
+      "description": "Abrir ventana de incógnito",
+      "url": "/?action=incognito",
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "32x32",
+          "type": "image/x-icon"
+        }
+      ]
+    },
+    {
+      "name": "DevTools",
+      "short_name": "DevTools",
+      "description": "Abrir herramientas de desarrollador",
+      "url": "/?action=devtools",
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "32x32",
+          "type": "image/x-icon"
+        }
+      ]
+    },
+    {
+      "name": "Favoritos",
+      "short_name": "Favoritos",
+      "description": "Ver favoritos guardados",
+      "url": "/bookmarks.html",
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "32x32",
+          "type": "image/x-icon"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "handle_links": "preferred",
+  "protocol_handlers": [
+    {
+      "protocol": "web+navpro",
+      "url": "/?protocol=%s"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "text/html": [".html", ".htm"],
+        "text/plain": [".txt"],
+        "application/json": [".json"],
+        "text/css": [".css"],
+        "text/javascript": [".js"],
+        "application/xml": [".xml"]
+      }
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "permissions": [
+    "geolocation",
+    "notifications",
+    "persistent-storage",
+    "background-sync"
+  ],
+  "features": [
+    "cross-origin-isolated"
+  ]
+}

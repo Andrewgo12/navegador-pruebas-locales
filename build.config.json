@@ -1,0 +1,216 @@
+{
+  "project": {
+    "name": "Navegador de Pruebas Locales",
+    "version": "1.0.0",
+    "description": "Navegador seguro para desarrollo local y administración de bases de datos",
+    "author": "Navegador Team",
+    "license": "MIT",
+    "homepage": "https://github.com/navegador-team/navegador-pruebas-locales"
+  },
+  "build": {
+    "platforms": {
+      "windows": {
+        "enabled": true,
+        "architectures": ["x86_64", "aarch64"],
+        "targets": ["exe", "msi", "portable"],
+        "installer": {
+          "type": "nsis",
+          "languages": ["English", "Spanish"],
+          "features": {
+            "desktop_shortcut": true,
+            "start_menu": true,
+            "auto_start": false,
+            "file_associations": [".sql", ".db", ".sqlite"]
+          }
+        },
+        "signing": {
+          "enabled": false,
+          "certificate_path": "",
+          "timestamp_url": "http://timestamp.digicert.com"
+        }
+      },
+      "macos": {
+        "enabled": true,
+        "architectures": ["x86_64", "aarch64"],
+        "targets": ["app", "dmg"],
+        "bundle": {
+          "identifier": "com.navegador-team.navegador-pruebas-locales",
+          "category": "DeveloperTool",
+          "minimum_system_version": "10.13"
+        },
+        "signing": {
+          "enabled": false,
+          "identity": "",
+          "entitlements": "src-tauri/entitlements.plist"
+        },
+        "notarization": {
+          "enabled": false,
+          "apple_id": "",
+          "password": "",
+          "team_id": ""
+        }
+      },
+      "linux": {
+        "enabled": true,
+        "architectures": ["x86_64", "aarch64"],
+        "targets": ["appimage", "deb", "rpm"],
+        "desktop_entry": {
+          "name": "Navegador de Pruebas Locales",
+          "comment": "Navegador seguro para desarrollo local",
+          "categories": ["Development", "Database", "Network"],
+          "keywords": ["browser", "database", "local", "development"]
+        },
+        "dependencies": {
+          "deb": ["libwebkit2gtk-4.0-37", "libgtk-3-0"],
+          "rpm": ["webkit2gtk3", "gtk3"]
+        }
+      }
+    },
+    "optimization": {
+      "strip_symbols": true,
+      "compress_binary": true,
+      "optimize_size": true,
+      "link_time_optimization": true
+    },
+    "features": {
+      "default": ["sqlite", "postgresql", "mysql", "security", "logging"],
+      "full": ["sqlite", "postgresql", "mysql", "mongodb", "redis", "security", "logging", "testing", "performance"],
+      "minimal": ["sqlite", "security"]
+    }
+  },
+  "testing": {
+    "unit_tests": {
+      "rust": {
+        "enabled": true,
+        "coverage": true,
+        "features": ["testing"]
+      },
+      "javascript": {
+        "enabled": true,
+        "coverage": true,
+        "environment": "jsdom"
+      }
+    },
+    "integration_tests": {
+      "enabled": true,
+      "timeout": 300,
+      "parallel": true
+    },
+    "performance_tests": {
+      "enabled": true,
+      "benchmarks": true,
+      "memory_profiling": true
+    }
+  },
+  "security": {
+    "audit": {
+      "rust_dependencies": true,
+      "npm_dependencies": true,
+      "code_analysis": true
+    },
+    "signing": {
+      "required_for_release": false,
+      "verify_signatures": true
+    },
+    "sandboxing": {
+      "enabled": true,
+      "strict_mode": true
+    }
+  },
+  "distribution": {
+    "github_releases": {
+      "enabled": true,
+      "draft": true,
+      "prerelease": false,
+      "generate_changelog": true
+    },
+    "checksums": {
+      "algorithms": ["sha256", "sha512"],
+      "filename": "checksums.txt"
+    },
+    "artifacts": {
+      "include_source": true,
+      "include_debug_symbols": false,
+      "compress": true
+    }
+  },
+  "development": {
+    "hot_reload": true,
+    "debug_mode": true,
+    "console_logging": true,
+    "dev_server": {
+      "port": 3000,
+      "host": "localhost",
+      "open_browser": true
+    }
+  },
+  "ci_cd": {
+    "github_actions": {
+      "enabled": true,
+      "workflows": ["build", "test", "release"],
+      "cache_dependencies": true
+    },
+    "build_matrix": {
+      "os": ["ubuntu-latest", "windows-latest", "macos-latest"],
+      "rust_version": ["1.77.2"],
+      "node_version": ["18", "20"]
+    }
+  },
+  "documentation": {
+    "generate_docs": true,
+    "api_docs": {
+      "rust": true,
+      "javascript": true
+    },
+    "user_manual": {
+      "formats": ["html", "pdf"],
+      "languages": ["es", "en"]
+    }
+  },
+  "monitoring": {
+    "build_metrics": true,
+    "performance_tracking": true,
+    "error_reporting": {
+      "enabled": false,
+      "service": "sentry",
+      "dsn": ""
+    }
+  },
+  "environment": {
+    "variables": {
+      "RUST_LOG": "info",
+      "NODE_ENV": "production",
+      "TAURI_PRIVATE_KEY": "",
+      "TAURI_KEY_PASSWORD": ""
+    },
+    "paths": {
+      "cargo_home": "",
+      "rustup_home": "",
+      "node_modules": "node_modules",
+      "target_dir": "src-tauri/target"
+    }
+  },
+  "cleanup": {
+    "after_build": {
+      "remove_temp_files": true,
+      "remove_debug_files": true,
+      "compress_logs": true
+    },
+    "cache_management": {
+      "max_cache_size": "2GB",
+      "cleanup_interval": "weekly"
+    }
+  },
+  "validation": {
+    "pre_build": {
+      "check_dependencies": true,
+      "validate_config": true,
+      "run_linting": true
+    },
+    "post_build": {
+      "verify_artifacts": true,
+      "run_smoke_tests": true,
+      "check_file_sizes": true
+    }
+  }
+}

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suite de Pruebas - Navegador de Pruebas Locales</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/testing.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🧪 Suite de Pruebas</h2>
+                <button class="btn btn-sm" onclick="goBack()" title="Volver">
+                    <span class="icon">←</span>
+                </button>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="test-suites">
+                    <div class="suite-item" onclick="showTestSuite('all')">
+                        <div class="suite-icon">🎯</div>
+                        <div class="suite-info">
+                            <div class="suite-name">Todas las Pruebas</div>
+                            <div class="suite-description">Suite completa</div>
+                        </div>
+                        <div class="suite-status" id="all-status">⏸️</div>
+                    </div>
+                    
+                    <div class="suite-item" onclick="showTestSuite('unit')">
+                        <div class="suite-icon">🧪</div>
+                        <div class="suite-info">
+                            <div class="suite-name">Pruebas Unitarias</div>
+                            <div class="suite-description">Componentes individuales</div>
+                        </div>
+                        <div class="suite-status" id="unit-status">⏸️</div>
+                    </div>
+                    
+                    <div class="suite-item" onclick="showTestSuite('integration')">
+                        <div class="suite-icon">🔗</div>
+                        <div class="suite-info">
+                            <div class="suite-name">Pruebas de Integración</div>
+                            <div class="suite-description">Interacciones entre componentes</div>
+                        </div>
+                        <div class="suite-status" id="integration-status">⏸️</div>
+                    </div>
+                    
+                    <div class="suite-item" onclick="showTestSuite('performance')">
+                        <div class="suite-icon">🚀</div>
+                        <div class="suite-info">
+                            <div class="suite-name">Pruebas de Rendimiento</div>
+                            <div class="suite-description">Benchmarks y optimización</div>
+                        </div>
+                        <div class="suite-status" id="performance-status">⏸️</div>
+                    </div>
+                    
+                    <div class="suite-item" onclick="showTestSuite('security')">
+                        <div class="suite-icon">🛡️</div>
+                        <div class="suite-info">
+                            <div class="suite-name">Pruebas de Seguridad</div>
+                            <div class="suite-description">Validación de políticas</div>
+                        </div>
+                        <div class="suite-status" id="security-status">⏸️</div>
+                    </div>
+                </div>
+                
+                <div class="test-configuration">
+                    <h3>⚙️ Configuración</h3>
+                    
+                    <div class="config-section">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="parallel-execution" checked>
+                            <span class="checkmark"></span>
+                            Ejecución en paralelo
+                        </label>
+                        
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="generate-report" checked>
+                            <span class="checkmark"></span>
+                            Generar reporte
+                        </label>
+                        
+                        <div class="form-group">
+                            <label for="timeout-seconds">Timeout (segundos):</label>
+                            <input type="number" id="timeout-seconds" class="form-input" value="300" min="30" max="3600">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="report-format">Formato de reporte:</label>
+                            <select id="report-format" class="form-select">
+                                <option value="json">JSON</option>
+                                <option value="html">HTML</option>
+                                <option value="xml">XML</option>
+                                <option value="console">Consola</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contenido principal -->
+        <div class="main-content">
+            <div class="content-header">
+                <div class="header-left">
+                    <h1 id="content-title">Suite de Pruebas</h1>
+                    <div class="test-summary" id="test-summary">
+                        <span class="summary-item">
+                            <span class="summary-label">Total:</span>
+                            <span class="summary-value" id="total-tests">0</span>
+                        </span>
+                        <span class="summary-item">
+                            <span class="summary-label">Exitosas:</span>
+                            <span class="summary-value success" id="passed-tests">0</span>
+                        </span>
+                        <span class="summary-item">
+                            <span class="summary-label">Fallidas:</span>
+                            <span class="summary-value error" id="failed-tests">0</span>
+                        </span>
+                        <span class="summary-item">
+                            <span class="summary-label">Éxito:</span>
+                            <span class="summary-value" id="success-rate">0%</span>
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="loadTestConfiguration()">
+                        <span class="icon">⚙️</span> Configurar
+                    </button>
+                    <button class="btn btn-warning" onclick="stopAllTests()" id="stop-btn" disabled>
+                        <span class="icon">⏹️</span> Detener
+                    </button>
+                    <button class="btn btn-primary" onclick="runSelectedTests()" id="run-btn">
+                        <span class="icon">▶️</span> Ejecutar
+                    </button>
+                </div>
+            </div>
+            
+            <div class="content-body">
+                <!-- Panel de ejecución de pruebas -->
+                <div class="test-execution-panel" id="execution-panel">
+                    <div class="execution-header">
+                        <h3>🎯 Ejecución de Pruebas</h3>
+                        <div class="execution-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                            </div>
+                            <span class="progress-text" id="progress-text">Listo para ejecutar</span>
+                        </div>
+                    </div>
+                    
+                    <div class="execution-log" id="execution-log">
+                        <div class="log-entry info">
+                            <span class="log-time">--:--:--</span>
+                            <span class="log-message">Sistema de pruebas inicializado</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Panel de resultados -->
+                <div class="test-results-panel" id="results-panel" style="display: none;">
+                    <div class="results-header">
+                        <h3>📊 Resultados de Pruebas</h3>
+                        <div class="results-actions">
+                            <button class="btn btn-sm" onclick="exportResults('json')">
+                                <span class="icon">📄</span> JSON
+                            </button>
+                            <button class="btn btn-sm" onclick="exportResults('html')">
+                                <span class="icon">🌐</span> HTML
+                            </button>
+                            <button class="btn btn-sm" onclick="clearResults()">
+                                <span class="icon">🗑️</span> Limpiar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="results-content" id="results-content">
+                        <!-- Los resultados se mostrarán aquí -->
+                    </div>
+                </div>
+                
+                <!-- Panel de métricas de rendimiento -->
+                <div class="performance-metrics-panel" id="metrics-panel" style="display: none;">
+                    <div class="metrics-header">
+                        <h3>📈 Métricas de Rendimiento</h3>
+                    </div>
+                    
+                    <div class="metrics-grid" id="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon">⏱️</div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="avg-duration">--</div>
+                                <div class="metric-label">Duración Promedio</div>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-icon">⚡</div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="tests-per-second">--</div>
+                                <div class="metric-label">Pruebas/Segundo</div>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-icon">💾</div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="memory-usage">--</div>
+                                <div class="metric-label">Uso de Memoria</div>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-icon">🖥️</div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="cpu-usage">--</div>
+                                <div class="metric-label">Uso de CPU</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de configuración -->
+    <div class="modal" id="config-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ Configuración de Pruebas</h3>
+                <button class="modal-close" onclick="closeConfigModal()">×</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="config-form">
+                    <div class="form-section">
+                        <h4>Suites de Pruebas</h4>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="config-unit-tests" checked>
+                            <span class="checkmark"></span>
+                            Pruebas Unitarias
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="config-integration-tests" checked>
+                            <span class="checkmark"></span>
+                            Pruebas de Integración
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="config-performance-tests" checked>
+                            <span class="checkmark"></span>
+                            Pruebas de Rendimiento
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="config-security-tests" checked>
+                            <span class="checkmark"></span>
+                            Pruebas de Seguridad
+                        </label>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>Opciones de Ejecución</h4>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="config-parallel" checked>
+                            <span class="checkmark"></span>
+                            Ejecución en paralelo
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="config-generate-report" checked>
+                            <span class="checkmark"></span>
+                            Generar reporte automáticamente
+                        </label>
+                        
+                        <div class="form-group">
+                            <label for="config-timeout">Timeout (segundos):</label>
+                            <input type="number" id="config-timeout" class="form-input" value="300" min="30" max="3600">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="config-report-format">Formato de reporte:</label>
+                            <select id="config-report-format" class="form-select">
+                                <option value="json">JSON</option>
+                                <option value="html">HTML</option>
+                                <option value="xml">XML</option>
+                                <option value="console">Solo consola</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeConfigModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveTestConfiguration()">Guardar</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="scripts/testing-suite.js"></script>
+</body>
+</html>

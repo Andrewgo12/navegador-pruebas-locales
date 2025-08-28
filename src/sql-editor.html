@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Consultas SQL - Navegador de Pruebas Locales</title>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/sql-editor.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            background: #1e1e1e;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        .app-header {
+            background: #2d2d30;
+            color: #d4d4d4;
+            padding: 10px 15px;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .app-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .app-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .main-content {
+            flex: 1;
+            min-height: 0;
+        }
+        
+        .connection-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        
+        .modal-content {
+            background: #2d2d30;
+            color: #d4d4d4;
+            padding: 24px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: #d4d4d4;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            background: #3c3c3c;
+            border: 1px solid #5a5a5a;
+            border-radius: 4px;
+            color: #d4d4d4;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #007acc;
+            box-shadow: 0 0 0 2px rgba(0, 122, 204, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 10001;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .notification.success {
+            background: #4caf50;
+        }
+        
+        .notification.error {
+            background: #f44336;
+        }
+        
+        .notification.warning {
+            background: #ff9800;
+        }
+        
+        .notification.info {
+            background: #2196f3;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header de la aplicación -->
+        <div class="app-header">
+            <div class="app-title">
+                <span>📝</span>
+                Editor de Consultas SQL
+            </div>
+            <div class="app-actions">
+                <button id="new-connection-btn" class="btn btn-primary">
+                    <span class="icon">🔗</span>
+                    Nueva Conexión
+                </button>
+                <button id="refresh-connections-btn" class="btn btn-secondary">
+                    <span class="icon">🔄</span>
+                    Actualizar
+                </button>
+                <button id="help-btn" class="btn btn-secondary">
+                    <span class="icon">❓</span>
+                    Ayuda
+                </button>
+            </div>
+        </div>
+        
+        <!-- Contenido principal -->
+        <div class="main-content">
+            <div id="sql-editor-container"></div>
+        </div>
+    </div>
+    
+    <!-- Modal de nueva conexión -->
+    <div id="connection-modal" class="connection-modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Nueva Conexión de Base de Datos</h2>
+                <button class="close-btn" onclick="closeConnectionModal()">&times;</button>
+            </div>
+            
+            <form id="connection-form">
+                <div class="form-group">
+                    <label class="form-label" for="db-type">Tipo de Base de Datos</label>
+                    <select id="db-type" class="form-select" required>
+                        <option value="">Seleccionar tipo...</option>
+                        <option value="SQLite">SQLite</option>
+                        <option value="PostgreSQL">PostgreSQL</option>
+                        <option value="MySQL">MySQL</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="connection-name">Nombre de Conexión</label>
+                    <input type="text" id="connection-name" class="form-input" 
+                           placeholder="Mi Base de Datos" required>
+                </div>
+                
+                <div id="sqlite-fields" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label" for="sqlite-path">Ruta del Archivo</label>
+                        <input type="text" id="sqlite-path" class="form-input" 
+                               placeholder="C:\path\to\database.db">
+                    </div>
+                </div>
+                
+                <div id="server-fields" class="hidden">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="host">Host</label>
+                            <input type="text" id="host" class="form-input" 
+                                   value="localhost" placeholder="localhost">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="port">Puerto</label>
+                            <input type="number" id="port" class="form-input" 
+                                   placeholder="5432">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="database">Base de Datos</label>
+                        <input type="text" id="database" class="form-input" 
+                               placeholder="mi_base_datos" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="username">Usuario</label>
+                            <input type="text" id="username" class="form-input" 
+                                   placeholder="usuario">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="password">Contraseña</label>
+                            <input type="password" id="password" class="form-input" 
+                                   placeholder="contraseña">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeConnectionModal()">
+                        Cancelar
+                    </button>
+                    <button type="button" id="test-connection-btn" class="btn btn-secondary">
+                        <span class="icon">🔍</span>
+                        Probar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="icon">🔗</span>
+                        Conectar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script type="module" src="components/sql-editor.js"></script>
+    <script type="module">
+        // Importar funciones de Tauri
+        import { invoke } from '@tauri-apps/api/core';
+        
+        // Variables globales
+        let sqlEditor = null;
+        let activeConnections = [];
+        
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // Inicializar editor SQL
+                sqlEditor = new SQLEditor('sql-editor-container');
+                
+                // Cargar conexiones existentes
+                await loadActiveConnections();
+                
+                // Configurar event listeners
+                setupEventListeners();
+                
+                console.log('Editor SQL inicializado correctamente');
+                showNotification('Editor SQL listo para usar', 'success');
+                
+            } catch (error) {
+                console.error('Error inicializando editor:', error);
+                showNotification('Error inicializando editor SQL', 'error');
+            }
+        });
+        
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botón nueva conexión
+            document.getElementById('new-connection-btn').addEventListener('click', showConnectionModal);
+            
+            // Botón actualizar conexiones
+            document.getElementById('refresh-connections-btn').addEventListener('click', loadActiveConnections);
+            
+            // Botón ayuda
+            document.getElementById('help-btn').addEventListener('click', showHelp);
+            
+            // Formulario de conexión
+            document.getElementById('connection-form').addEventListener('submit', handleConnectionSubmit);
+            
+            // Cambio de tipo de BD
+            document.getElementById('db-type').addEventListener('change', handleDbTypeChange);
+            
+            // Botón probar conexión
+            document.getElementById('test-connection-btn').addEventListener('click', testConnection);
+        }
+        
+        // Cargar conexiones activas
+        async function loadActiveConnections() {
+            try {
+                const connections = await invoke('get_active_connections');
+                activeConnections = connections;
+                
+                // Actualizar selector de conexiones en el editor
+                updateConnectionSelector(connections);
+                
+                console.log('Conexiones cargadas:', connections);
+                
+            } catch (error) {
+                console.error('Error cargando conexiones:', error);
+                showNotification('Error cargando conexiones', 'error');
+            }
+        }
+        
+        // Actualizar selector de conexiones
+        function updateConnectionSelector(connections) {
+            const selector = document.getElementById('connection-select');
+            if (!selector) return;
+            
+            // Limpiar opciones existentes
+            selector.innerHTML = '<option value="">Seleccionar conexión...</option>';
+            
+            // Agregar conexiones
+            connections.forEach(connectionId => {
+                const option = document.createElement('option');
+                option.value = connectionId;
+                option.textContent = connectionId;
+                selector.appendChild(option);
+            });
+            
+            // Si hay solo una conexión, seleccionarla automáticamente
+            if (connections.length === 1) {
+                selector.value = connections[0];
+                if (sqlEditor) {
+                    sqlEditor.setConnection(connections[0]);
+                }
+            }
+        }
+        
+        // Mostrar modal de conexión
+        function showConnectionModal() {
+            document.getElementById('connection-modal').classList.remove('hidden');
+        }
+        
+        // Cerrar modal de conexión
+        window.closeConnectionModal = function() {
+            document.getElementById('connection-modal').classList.add('hidden');
+            document.getElementById('connection-form').reset();
+            handleDbTypeChange(); // Reset form fields
+        }
+        
+        // Manejar cambio de tipo de BD
+        function handleDbTypeChange() {
+            const dbType = document.getElementById('db-type').value;
+            const sqliteFields = document.getElementById('sqlite-fields');
+            const serverFields = document.getElementById('server-fields');
+            
+            if (dbType === 'SQLite') {
+                sqliteFields.classList.remove('hidden');
+                serverFields.classList.add('hidden');
+            } else if (dbType === 'PostgreSQL' || dbType === 'MySQL') {
+                sqliteFields.classList.add('hidden');
+                serverFields.classList.remove('hidden');
+                
+                // Configurar puerto por defecto
+                const portInput = document.getElementById('port');
+                if (dbType === 'PostgreSQL') {
+                    portInput.value = '5432';
+                } else if (dbType === 'MySQL') {
+                    portInput.value = '3306';
+                }
+            } else {
+                sqliteFields.classList.add('hidden');
+                serverFields.classList.add('hidden');
+            }
+        }
+        
+        // Probar conexión
+        async function testConnection() {
+            const formData = getFormData();
+            if (!formData) return;
+            
+            const testBtn = document.getElementById('test-connection-btn');
+            const originalText = testBtn.innerHTML;
+            
+            try {
+                testBtn.innerHTML = '<span class="icon">⏳</span> Probando...';
+                testBtn.disabled = true;
+                
+                const result = await invoke('test_database_connection', {
+                    dbType: formData.dbType,
+                    connectionParams: formData.connectionParams
+                });
+                
+                if (result) {
+                    showNotification('✅ Conexión exitosa', 'success');
+                } else {
+                    showNotification('❌ Error en la conexión', 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error probando conexión:', error);
+                showNotification(`Error: ${error}`, 'error');
+            } finally {
+                testBtn.innerHTML = originalText;
+                testBtn.disabled = false;
+            }
+        }
+        
+        // Manejar envío del formulario
+        async function handleConnectionSubmit(e) {
+            e.preventDefault();
+            
+            const formData = getFormData();
+            if (!formData) return;
+            
+            try {
+                const form = document.getElementById('connection-form');
+                form.classList.add('loading');
+                
+                const connectionId = await invoke('connect_database', {
+                    dbType: formData.dbType,
+                    connectionParams: formData.connectionParams
+                });
+                
+                showNotification(`Conectado exitosamente: ${connectionId}`, 'success');
+                closeConnectionModal();
+                await loadActiveConnections();
+                
+            } catch (error) {
+                console.error('Error conectando:', error);
+                showNotification(`Error conectando: ${error}`, 'error');
+            } finally {
+                document.getElementById('connection-form').classList.remove('loading');
+            }
+        }
+        
+        // Obtener datos del formulario
+        function getFormData() {
+            const dbType = document.getElementById('db-type').value;
+            const connectionName = document.getElementById('connection-name').value;
+            
+            if (!dbType || !connectionName) {
+                showNotification('Por favor completa todos los campos requeridos', 'warning');
+                return null;
+            }
+            
+            let connectionParams;
+            
+            if (dbType === 'SQLite') {
+                const path = document.getElementById('sqlite-path').value;
+                if (!path) {
+                    showNotification('Por favor especifica la ruta del archivo SQLite', 'warning');
+                    return null;
+                }
+                
+                connectionParams = {
+                    host: '',
+                    port: 0,
+                    database: path,
+                    username: null,
+                    password: null
+                };
+            } else {
+                const host = document.getElementById('host').value || 'localhost';
+                const port = parseInt(document.getElementById('port').value) || 0;
+                const database = document.getElementById('database').value;
+                const username = document.getElementById('username').value || null;
+                const password = document.getElementById('password').value || null;
+                
+                if (!database) {
+                    showNotification('Por favor especifica el nombre de la base de datos', 'warning');
+                    return null;
+                }
+                
+                connectionParams = {
+                    host,
+                    port,
+                    database,
+                    username,
+                    password
+                };
+            }
+            
+            return {
+                dbType,
+                connectionParams
+            };
+        }
+        
+        // Mostrar ayuda
+        function showHelp() {
+            const helpContent = `
+                <h3>🔍 Editor de Consultas SQL</h3>
+                <p><strong>Atajos de teclado:</strong></p>
+                <ul>
+                    <li><kbd>Ctrl + Enter</kbd> - Ejecutar consulta</li>
+                    <li><kbd>Ctrl + ↑/↓</kbd> - Navegar historial</li>
+                    <li><kbd>Tab</kbd> - Indentación</li>
+                </ul>
+                <p><strong>Funciones:</strong></p>
+                <ul>
+                    <li>Syntax highlighting para SQL</li>
+                    <li>Autocompletado de palabras clave</li>
+                    <li>Historial de consultas</li>
+                    <li>Formateo automático de SQL</li>
+                    <li>Exportación de resultados</li>
+                </ul>
+            `;
+            
+            showNotification(helpContent, 'info');
+        }
+        
+        // Sistema de notificaciones
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = message;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove después de 5 segundos
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+        }
+        
+        // Exponer funciones globales
+        window.showNotification = showNotification;
+        window.sqlEditor = sqlEditor;
+    </script>
+</body>
+</html>

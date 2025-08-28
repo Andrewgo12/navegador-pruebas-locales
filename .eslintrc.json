@@ -1,0 +1,52 @@
+{
+  "env": {
+    "browser": true,
+    "es2021": true,
+    "node": true
+  },
+  "extends": [
+    "eslint:recommended"
+  ],
+  "parserOptions": {
+    "ecmaVersion": 2021,
+    "sourceType": "module"
+  },
+  "rules": {
+    "no-unused-vars": "warn",
+    "no-console": "off",
+    "prefer-const": "error",
+    "no-var": "error",
+    "eqeqeq": "error",
+    "curly": "error",
+    "no-eval": "error",
+    "no-implied-eval": "error",
+    "no-new-func": "error",
+    "no-script-url": "error",
+    "no-alert": "warn",
+    "no-debugger": "warn",
+    "no-duplicate-imports": "error",
+    "no-useless-return": "error",
+    "prefer-arrow-callback": "error",
+    "prefer-template": "error",
+    "yoda": "error"
+  },
+  "globals": {
+    "__TAURI__": "readonly",
+    "TauriAPI": "readonly",
+    "DatabaseManager": "readonly",
+    "SecurityManager": "readonly",
+    "ProfileManager": "readonly",
+    "LogManager": "readonly"
+  },
+  "overrides": [
+    {
+      "files": ["src/scripts/test-*.js", "tests/**/*.js"],
+      "env": {
+        "jest": true
+      },
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ]
+}

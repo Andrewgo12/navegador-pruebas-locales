@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva pestaña</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d30 100%);
+            color: #d4d4d4;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .blank-page-content {
+            max-width: 600px;
+            padding: 40px;
+        }
+        
+        .blank-page-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+        
+        .blank-page h1 {
+            font-size: 28px;
+            font-weight: 300;
+            margin: 0 0 16px 0;
+            color: #ffffff;
+        }
+        
+        .blank-page p {
+            font-size: 16px;
+            margin: 0 0 30px 0;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+        
+        .quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .quick-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: #d4d4d4;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .quick-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #007acc;
+            color: #ffffff;
+        }
+        
+        .quick-link-icon {
+            font-size: 16px;
+        }
+        
+        .tips {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid #007acc;
+        }
+        
+        .tips h3 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            color: #4fc3f7;
+        }
+        
+        .tips ul {
+            margin: 0;
+            padding-left: 20px;
+            text-align: left;
+        }
+        
+        .tips li {
+            margin-bottom: 8px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .keyboard-shortcuts {
+            margin-top: 20px;
+            font-size: 12px;
+            opacity: 0.6;
+        }
+        
+        .shortcut {
+            display: inline-block;
+            margin: 0 8px;
+            padding: 2px 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="blank-page-content">
+        <div class="blank-page-icon">📄</div>
+        <h1>Nueva pestaña</h1>
+        <p>
+            Ingresa una URL en la barra de direcciones o selecciona una de las opciones rápidas.
+            Solo se permite acceso a archivos locales y servidores localhost.
+        </p>
+        
+        <div class="quick-links">
+            <a href="#" class="quick-link" onclick="openFilePicker()">
+                <span class="quick-link-icon">📁</span>
+                Abrir archivo
+            </a>
+            <a href="#" class="quick-link" onclick="navigateToLocalhost()">
+                <span class="quick-link-icon">🖥️</span>
+                Localhost
+            </a>
+            <a href="#" class="quick-link" onclick="showExamples()">
+                <span class="quick-link-icon">📚</span>
+                Ejemplos
+            </a>
+        </div>
+        
+        <div class="tips">
+            <h3>💡 Consejos de uso</h3>
+            <ul>
+                <li>Arrastra archivos HTML directamente a la ventana para abrirlos</li>
+                <li>Usa <span class="shortcut">Ctrl+O</span> para abrir el selector de archivos</li>
+                <li>Navega con <span class="shortcut">Alt+←</span> y <span class="shortcut">Alt+→</span></li>
+                <li>Crea nuevas pestañas con <span class="shortcut">Ctrl+T</span></li>
+                <li>Cierra pestañas con <span class="shortcut">Ctrl+W</span></li>
+            </ul>
+        </div>
+        
+        <div class="keyboard-shortcuts">
+            <strong>Atajos de teclado:</strong>
+            <span class="shortcut">Ctrl+L</span> Enfocar URL
+            <span class="shortcut">F5</span> Recargar
+            <span class="shortcut">Ctrl+R</span> Recargar
+            <span class="shortcut">Ctrl++</span> Zoom+
+            <span class="shortcut">Ctrl+-</span> Zoom-
+            <span class="shortcut">Ctrl+0</span> Reset zoom
+        </div>
+    </div>
+    
+    <script>
+        // Funciones para los enlaces rápidos
+        function openFilePicker() {
+            // Comunicar con el navegador padre
+            if (window.parent && window.parent.localBrowser) {
+                window.parent.localBrowser.showFilePicker();
+            } else {
+                alert('Función disponible solo dentro del navegador');
+            }
+        }
+        
+        function navigateToLocalhost() {
+            const url = prompt('Ingresa la URL del servidor local:', 'http://localhost:3000');
+            if (url && window.parent && window.parent.localBrowser) {
+                window.parent.localBrowser.navigateToUrl(url);
+            }
+        }
+        
+        function showExamples() {
+            const examples = [
+                'http://localhost:3000 - Servidor de desarrollo típico',
+                'http://localhost:8080 - Servidor web alternativo',
+                'http://127.0.0.1:5000 - Aplicación Flask/Python',
+                'file:///C:/path/to/file.html - Archivo local (Windows)',
+                'file:///home/user/file.html - Archivo local (Linux/Mac)'
+            ];
+            
+            alert('Ejemplos de URLs válidas:\n\n' + examples.join('\n'));
+        }
+        
+        // Manejar drag and drop
+        document.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            document.body.style.background = 'linear-gradient(135deg, #2d2d30 0%, #3d3d40 100%)';
+        });
+        
+        document.addEventListener('dragleave', function(e) {
+            if (e.clientX === 0 && e.clientY === 0) {
+                document.body.style.background = 'linear-gradient(135deg, #1e1e1e 0%, #2d2d30 100%)';
+            }
+        });
+        
+        document.addEventListener('drop', function(e) {
+            e.preventDefault();
+            document.body.style.background = 'linear-gradient(135deg, #1e1e1e 0%, #2d2d30 100%)';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && window.parent && window.parent.localBrowser) {
+                window.parent.localBrowser.openFile(files[0]);
+            }
+        });
+    </script>
+</body>
+</html>

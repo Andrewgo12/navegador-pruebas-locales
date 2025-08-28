@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Políticas de Seguridad - Navegador de Pruebas Locales</title>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles/main.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .security-policies {
+            display: flex;
+            height: 100vh;
+        }
+        
+        .policies-sidebar {
+            width: 300px;
+            background: #252526;
+            border-right: 1px solid #3e3e42;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid #3e3e42;
+            background: #2d2d30;
+        }
+        
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            margin: 0;
+        }
+        
+        .policies-list {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        
+        .policy-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .policy-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .policy-item.active {
+            background: rgba(0, 122, 204, 0.2);
+            border-color: #007acc;
+        }
+        
+        .policy-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .policy-name {
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .policy-description {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+        
+        .policy-level {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        .level-maximum {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        .level-high {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ff9800;
+        }
+        
+        .level-medium {
+            background: rgba(33, 150, 243, 0.2);
+            color: #2196f3;
+        }
+        
+        .level-low {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+        
+        .level-custom {
+            background: rgba(156, 39, 176, 0.2);
+            color: #9c27b0;
+        }
+        
+        .policy-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4caf50;
+        }
+        
+        .policy-status.inactive {
+            background: #666;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .content-header {
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .content-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .content-title h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .content-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #3c3c3c;
+            border: 1px solid #5a5a5a;
+            border-radius: 4px;
+            color: #d4d4d4;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: #4a4a4a;
+            border-color: #6a6a6a;
+        }
+        
+        .btn-primary {
+            background: #007acc;
+            border-color: #005a9e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #005a9e;
+        }
+        
+        .btn-success {
+            background: #4caf50;
+            border-color: #388e3c;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #388e3c;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            border-color: #c0392b;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .content-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .tabs-container {
+            display: flex;
+            border-bottom: 1px solid #3e3e42;
+            margin-bottom: 20px;
+        }
+        
+        .tab-button {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        
+        .tab-button:hover {
+            color: #d4d4d4;
+        }
+        
+        .tab-button.active {
+            color: #007acc;
+            border-bottom-color: #007acc;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .permission-category {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .permission-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .permission-item:last-child {
+            border-bottom: none;
+        }
+        
+        .permission-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .permission-name {
+            font-size: 13px;
+            color: #d4d4d4;
+            font-weight: 500;
+        }
+        
+        .permission-description {
+            font-size: 11px;
+            color: #888;
+        }
+        
+        .permission-state {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .state-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .state-granted {
+            background: #4caf50;
+        }
+        
+        .state-denied {
+            background: #f44336;
+        }
+        
+        .state-prompt {
+            background: #ff9800;
+        }
+        
+        .state-temporary {
+            background: #2196f3;
+        }
+        
+        .state-text {
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .events-list {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .events-header {
+            background: #2d2d30;
+            padding: 12px 16px;
+            border-bottom: 1px solid #3e3e42;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .event-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid #3e3e42;
+        }
+        
+        .event-item:last-child {
+            border-bottom: none;
+        }
+        
+        .event-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .event-type {
+            font-size: 13px;
+            font-weight: 500;
+            color: #ffffff;
+        }
+        
+        .event-details {
+            font-size: 11px;
+            color: #888;
+            margin-top: 2px;
+        }
+        
+        .event-result {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .result-allowed {
+            color: #4caf50;
+        }
+        
+        .result-denied {
+            color: #f44336;
+        }
+        
+        .result-warning {
+            color: #ff9800;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 10001;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .notification.success {
+            background: #4caf50;
+        }
+        
+        .notification.error {
+            background: #f44336;
+        }
+        
+        .notification.info {
+            background: #2196f3;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="security-policies">
+        <!-- Sidebar -->
+        <div class="policies-sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">
+                    <span>🛡️</span>
+                    Políticas de Seguridad
+                </h2>
+            </div>
+            <div class="policies-list" id="policies-list">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <div style="padding: 16px; border-top: 1px solid #3e3e42;">
+                <button class="btn btn-primary" onclick="createNewPolicy()" style="width: 100%; margin-bottom: 8px;">
+                    <span>➕</span>
+                    Nueva Política
+                </button>
+                <button class="btn" onclick="importPolicy()" style="width: 100%;">
+                    <span>📥</span>
+                    Importar
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-header">
+                <div class="content-title">
+                    <span>⚙️</span>
+                    <h1 id="content-title">Políticas de Seguridad</h1>
+                </div>
+                <div class="content-actions">
+                    <button class="btn" onclick="refreshPolicies()">
+                        <span>🔄</span>
+                        Actualizar
+                    </button>
+                    <button class="btn btn-success" onclick="activatePolicy()">
+                        <span>✅</span>
+                        Activar
+                    </button>
+                    <button class="btn" onclick="exportPolicy()">
+                        <span>📤</span>
+                        Exportar
+                    </button>
+                    <button class="btn btn-primary" onclick="goBack()">
+                        <span>←</span>
+                        Volver
+                    </button>
+                </div>
+            </div>
+            
+            <div class="content-body">
+                <!-- Tabs -->
+                <div class="tabs-container">
+                    <button class="tab-button active" onclick="showTab('overview')">📊 Resumen</button>
+                    <button class="tab-button" onclick="showTab('permissions')">🔐 Permisos</button>
+                    <button class="tab-button" onclick="showTab('events')">📋 Eventos</button>
+                    <button class="tab-button" onclick="showTab('statistics')">📈 Estadísticas</button>
+                </div>
+                
+                <!-- Overview Tab -->
+                <div class="tab-content active" id="overview-tab">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-policies">0</div>
+                            <div class="stat-label">Políticas Totales</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="active-permissions">0</div>
+                            <div class="stat-label">Permisos Activos</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="security-events">0</div>
+                            <div class="stat-label">Eventos de Seguridad</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="security-level">-</div>
+                            <div class="stat-label">Nivel de Seguridad</div>
+                        </div>
+                    </div>
+                    
+                    <div class="empty-state" id="overview-content">
+                        <div class="empty-state-icon">🛡️</div>
+                        <h3>Selecciona una política para ver detalles</h3>
+                        <p>Elige una política de la lista o crea una nueva</p>
+                    </div>
+                </div>
+                
+                <!-- Permissions Tab -->
+                <div class="tab-content" id="permissions-tab">
+                    <div class="permissions-grid" id="permissions-grid">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                </div>
+                
+                <!-- Events Tab -->
+                <div class="tab-content" id="events-tab">
+                    <div class="events-list">
+                        <div class="events-header">
+                            Eventos de Seguridad Recientes
+                        </div>
+                        <div id="events-list">
+                            <!-- Se llena dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Statistics Tab -->
+                <div class="tab-content" id="statistics-tab">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="permission-checks">0</div>
+                            <div class="stat-label">Verificaciones de Permisos</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="denied-requests">0</div>
+                            <div class="stat-label">Solicitudes Denegadas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="policy-violations">0</div>
+                            <div class="stat-label">Violaciones de Política</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="security-threats">0</div>
+                            <div class="stat-label">Amenazas Detectadas</div>
+                        </div>
+                    </div>
+                    
+                    <div class="events-list" style="margin-top: 20px;">
+                        <div class="events-header">
+                            Métricas de Rendimiento
+                        </div>
+                        <div style="padding: 16px;">
+                            <div id="performance-metrics">
+                                <!-- Se llena dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="scripts/security-policies.js"></script>
+</body>
+</html>

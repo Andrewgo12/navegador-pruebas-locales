@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favoritos - Navegador de Desarrollo</title>
+    <link rel="stylesheet" href="styles/browser.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--bg-primary, #1a1a1a);
+            color: var(--text-primary, #ffffff);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .bookmarks-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .bookmarks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color, #555);
+        }
+
+        .bookmarks-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+        }
+
+        .folders-sidebar {
+            background: var(--bg-secondary, #2d2d2d);
+            border-radius: 8px;
+            border: 1px solid var(--border-color, #555);
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .folders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .folders-header h3 {
+            margin: 0;
+            font-size: 16px;
+            color: var(--text-primary, #fff);
+        }
+
+        .add-folder-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color, #007acc);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+            border-radius: 3px;
+            transition: background-color 0.2s ease;
+        }
+
+        .add-folder-btn:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .folder-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .folder-item:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .folder-item.active {
+            background: var(--accent-color, #007acc);
+            color: white;
+        }
+
+        .folder-icon {
+            font-size: 14px;
+        }
+
+        .folder-name {
+            flex: 1;
+            font-size: 13px;
+        }
+
+        .folder-count {
+            font-size: 11px;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-secondary, #ccc);
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .bookmarks-main {
+            background: var(--bg-secondary, #2d2d2d);
+            border-radius: 8px;
+            border: 1px solid var(--border-color, #555);
+            overflow: hidden;
+        }
+
+        .bookmarks-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color, #555);
+        }
+
+        .search-input {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color, #555);
+            border-radius: 20px;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #fff);
+            font-size: 14px;
+            width: 300px;
+        }
+
+        .view-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .view-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color, #555);
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #fff);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .view-btn.active {
+            background: var(--accent-color, #007acc);
+            border-color: var(--accent-color, #007acc);
+        }
+
+        .bookmarks-content {
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .bookmark-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .bookmark-item:hover {
+            background: var(--bg-hover, #4d4d4d);
+        }
+
+        .bookmark-favicon {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .bookmark-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .bookmark-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary, #fff);
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bookmark-url {
+            font-size: 12px;
+            color: var(--text-secondary, #ccc);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bookmark-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .bookmark-date {
+            font-size: 11px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .bookmark-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .bookmark-item:hover .bookmark-actions {
+            opacity: 1;
+        }
+
+        .bookmark-action {
+            background: none;
+            border: none;
+            color: var(--text-secondary, #ccc);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 3px;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .bookmark-action:hover {
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #fff);
+        }
+
+        .grid-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .bookmark-card {
+            background: var(--bg-tertiary, #3d3d3d);
+            border: 1px solid var(--border-color, #555);
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .bookmark-card:hover {
+            background: var(--bg-hover, #4d4d4d);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .card-favicon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary, #fff);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .card-url {
+            font-size: 12px;
+            color: var(--text-secondary, #ccc);
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-notes {
+            font-size: 11px;
+            color: var(--text-secondary, #ccc);
+            line-height: 1.4;
+            max-height: 40px;
+            overflow: hidden;
+        }
+
+        .no-bookmarks {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary, #ccc);
+        }
+
+        .no-bookmarks-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .import-export-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary, #2d2d2d);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color, #555);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--text-primary, #fff);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: var(--text-primary, #fff);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color, #555);
+            border-radius: 4px;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #fff);
+            font-size: 13px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color, #555);
+            border-radius: 4px;
+            background: var(--bg-tertiary, #3d3d3d);
+            color: var(--text-primary, #fff);
+            font-size: 13px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding: 20px;
+            border-top: 1px solid var(--border-color, #555);
+        }
+    </style>
+</head>
+<body>
+    <div class="bookmarks-container">
+        <div class="bookmarks-header">
+            <h1>⭐ Favoritos</h1>
+            <div class="import-export-actions">
+                <button class="action-btn btn-secondary" onclick="showImportDialog()">📥 Importar</button>
+                <button class="action-btn btn-secondary" onclick="exportBookmarks()">📤 Exportar</button>
+                <button class="action-btn btn-primary" onclick="showAddBookmarkDialog()">➕ Agregar</button>
+            </div>
+        </div>
+
+        <div class="bookmarks-layout">
+            <div class="folders-sidebar">
+                <div class="folders-header">
+                    <h3>Carpetas</h3>
+                    <button class="add-folder-btn" onclick="showAddFolderDialog()" title="Agregar carpeta">+</button>
+                </div>
+                <div id="foldersList">
+                    <div class="folder-item active" data-folder="all">
+                        <span class="folder-icon">📁</span>
+                        <span class="folder-name">Todos los favoritos</span>
+                        <span class="folder-count" id="allCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bookmarks-main">
+                <div class="bookmarks-toolbar">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Buscar favoritos...">
+                    <div class="view-controls">
+                        <button class="view-btn active" id="listViewBtn" onclick="setView('list')">📋 Lista</button>
+                        <button class="view-btn" id="gridViewBtn" onclick="setView('grid')">⊞ Cuadrícula</button>
+                    </div>
+                </div>
+                <div class="bookmarks-content" id="bookmarksContent">
+                    <div class="no-bookmarks" id="noBookmarks">
+                        <div class="no-bookmarks-icon">⭐</div>
+                        <div>No hay favoritos</div>
+                        <div style="font-size: 13px; margin-top: 8px;">Agrega sitios web a tus favoritos para acceder rápidamente</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar favorito -->
+    <div class="modal" id="bookmarkModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Agregar Favorito</h3>
+                <button class="close-btn" onclick="closeModal('bookmarkModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Título</label>
+                    <input type="text" class="form-input" id="bookmarkTitle" placeholder="Título del favorito">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">URL</label>
+                    <input type="url" class="form-input" id="bookmarkUrl" placeholder="https://ejemplo.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Carpeta</label>
+                    <select class="form-input" id="bookmarkFolder">
+                        <option value="">Sin carpeta</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notas</label>
+                    <textarea class="form-textarea" id="bookmarkNotes" placeholder="Notas opcionales..."></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal('bookmarkModal')">Cancelar</button>
+                <button class="btn-primary" onclick="saveBookmark()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar carpeta -->
+    <div class="modal" id="folderModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Agregar Carpeta</h3>
+                <button class="close-btn" onclick="closeModal('folderModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nombre de la carpeta</label>
+                    <input type="text" class="form-input" id="folderName" placeholder="Nombre de la carpeta">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal('folderModal')">Cancelar</button>
+                <button class="btn-primary" onclick="saveFolder()">Crear</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let bookmarkManager = null;
+        let currentFolder = 'all';
+        let currentView = 'list';
+        let editingBookmarkId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.parent && window.parent.nativeBrowser && window.parent.nativeBrowser.historyBookmarkManager) {
+                bookmarkManager = window.parent.nativeBrowser.historyBookmarkManager;
+                await loadBookmarks();
+                loadFolders();
+            }
+
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', debounce(handleSearch, 300));
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        async function loadBookmarks() {
+            if (!bookmarkManager) return;
+
+            const query = document.getElementById('searchInput').value;
+            const folder = currentFolder === 'all' ? null : currentFolder;
+            const bookmarks = bookmarkManager.searchBookmarks(query, folder);
+
+            renderBookmarks(bookmarks);
+        }
+
+        function renderBookmarks(bookmarks) {
+            const container = document.getElementById('bookmarksContent');
+            const noBookmarks = document.getElementById('noBookmarks');
+
+            if (bookmarks.length === 0) {
+                container.innerHTML = '';
+                noBookmarks.style.display = 'block';
+                return;
+            }
+
+            noBookmarks.style.display = 'none';
+
+            if (currentView === 'list') {
+                container.innerHTML = bookmarks.map(bookmark => `
+                    <div class="bookmark-item" onclick="openBookmark('${bookmark.url}')">
+                        <img class="bookmark-favicon" src="${bookmark.favicon || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23666" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'}" alt="Favicon">
+                        <div class="bookmark-content">
+                            <div class="bookmark-title">${bookmark.title}</div>
+                            <div class="bookmark-url">${bookmark.url}</div>
+                        </div>
+                        <div class="bookmark-meta">
+                            <div class="bookmark-date">${formatDate(bookmark.created)}</div>
+                        </div>
+                        <div class="bookmark-actions">
+                            <button class="bookmark-action" onclick="openInNewTab('${bookmark.url}', event)" title="Abrir en nueva pestaña">🔗</button>
+                            <button class="bookmark-action" onclick="editBookmark('${bookmark.id}', event)" title="Editar">✏️</button>
+                            <button class="bookmark-action" onclick="deleteBookmark('${bookmark.id}', event)" title="Eliminar">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = `<div class="grid-view">${bookmarks.map(bookmark => `
+                    <div class="bookmark-card" onclick="openBookmark('${bookmark.url}')">
+                        <div class="card-header">
+                            <img class="card-favicon" src="${bookmark.favicon || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23666" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'}" alt="Favicon">
+                            <div class="card-title">${bookmark.title}</div>
+                        </div>
+                        <div class="card-url">${bookmark.url}</div>
+                        ${bookmark.notes ? `<div class="card-notes">${bookmark.notes}</div>` : ''}
+                    </div>
+                `).join('')}</div>`;
+            }
+        }
+
+        function loadFolders() {
+            if (!bookmarkManager) return;
+
+            const folders = Array.from(bookmarkManager.bookmarkFolders.values());
+            const foldersList = document.getElementById('foldersList');
+            
+            // Mantener el elemento "Todos los favoritos"
+            const allItem = foldersList.querySelector('[data-folder="all"]');
+            foldersList.innerHTML = '';
+            foldersList.appendChild(allItem);
+
+            folders.forEach(folder => {
+                const bookmarkCount = Array.from(bookmarkManager.bookmarks.values())
+                    .filter(bookmark => bookmark.folder === folder.id).length;
+
+                const folderElement = document.createElement('div');
+                folderElement.className = 'folder-item';
+                folderElement.dataset.folder = folder.id;
+                folderElement.innerHTML = `
+                    <span class="folder-icon">📁</span>
+                    <span class="folder-name">${folder.name}</span>
+                    <span class="folder-count">${bookmarkCount}</span>
+                `;
+                folderElement.onclick = () => selectFolder(folder.id);
+                foldersList.appendChild(folderElement);
+            });
+
+            // Actualizar contador de "Todos los favoritos"
+            document.getElementById('allCount').textContent = bookmarkManager.bookmarks.size;
+        }
+
+        function selectFolder(folderId) {
+            currentFolder = folderId;
+            
+            // Actualizar UI
+            document.querySelectorAll('.folder-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-folder="${folderId}"]`).classList.add('active');
+            
+            loadBookmarks();
+        }
+
+        function setView(view) {
+            currentView = view;
+            
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(view + 'ViewBtn').classList.add('active');
+            
+            loadBookmarks();
+        }
+
+        function handleSearch() {
+            loadBookmarks();
+        }
+
+        function formatDate(timestamp) {
+            return new Date(timestamp).toLocaleDateString('es-ES');
+        }
+
+        function openBookmark(url) {
+            if (window.parent && window.parent.nativeBrowser) {
+                window.parent.nativeBrowser.navigateToUrl(url);
+            }
+        }
+
+        function openInNewTab(url, event) {
+            event.stopPropagation();
+            if (window.parent && window.parent.nativeBrowser) {
+                window.parent.nativeBrowser.createNewTab(url);
+            }
+        }
+
+        function showAddBookmarkDialog() {
+            editingBookmarkId = null;
+            document.getElementById('modalTitle').textContent = 'Agregar Favorito';
+            document.getElementById('bookmarkTitle').value = '';
+            document.getElementById('bookmarkUrl').value = '';
+            document.getElementById('bookmarkFolder').value = '';
+            document.getElementById('bookmarkNotes').value = '';
+            
+            // Cargar opciones de carpetas
+            const folderSelect = document.getElementById('bookmarkFolder');
+            folderSelect.innerHTML = '<option value="">Sin carpeta</option>';
+            Array.from(bookmarkManager.bookmarkFolders.values()).forEach(folder => {
+                folderSelect.innerHTML += `<option value="${folder.id}">${folder.name}</option>`;
+            });
+            
+            document.getElementById('bookmarkModal').style.display = 'flex';
+        }
+
+        function editBookmark(id, event) {
+            event.stopPropagation();
+            const bookmark = bookmarkManager.bookmarks.get(id);
+            if (!bookmark) return;
+
+            editingBookmarkId = id;
+            document.getElementById('modalTitle').textContent = 'Editar Favorito';
+            document.getElementById('bookmarkTitle').value = bookmark.title;
+            document.getElementById('bookmarkUrl').value = bookmark.url;
+            document.getElementById('bookmarkFolder').value = bookmark.folder || '';
+            document.getElementById('bookmarkNotes').value = bookmark.notes || '';
+            
+            // Cargar opciones de carpetas
+            const folderSelect = document.getElementById('bookmarkFolder');
+            folderSelect.innerHTML = '<option value="">Sin carpeta</option>';
+            Array.from(bookmarkManager.bookmarkFolders.values()).forEach(folder => {
+                folderSelect.innerHTML += `<option value="${folder.id}">${folder.name}</option>`;
+            });
+            
+            document.getElementById('bookmarkModal').style.display = 'flex';
+        }
+
+        function saveBookmark() {
+            const title = document.getElementById('bookmarkTitle').value.trim();
+            const url = document.getElementById('bookmarkUrl').value.trim();
+            const folder = document.getElementById('bookmarkFolder').value || null;
+            const notes = document.getElementById('bookmarkNotes').value.trim();
+
+            if (!title || !url) {
+                alert('Título y URL son obligatorios');
+                return;
+            }
+
+            if (editingBookmarkId) {
+                bookmarkManager.updateBookmark(editingBookmarkId, { title, url, folder, notes });
+            } else {
+                bookmarkManager.addBookmark(url, title, folder);
+                if (notes) {
+                    const bookmark = Array.from(bookmarkManager.bookmarks.values())
+                        .find(b => b.url === url && b.title === title);
+                    if (bookmark) {
+                        bookmark.notes = notes;
+                    }
+                }
+            }
+
+            closeModal('bookmarkModal');
+            loadBookmarks();
+            loadFolders();
+        }
+
+        function deleteBookmark(id, event) {
+            event.stopPropagation();
+            if (confirm('¿Eliminar este favorito?')) {
+                bookmarkManager.removeBookmark(id);
+                loadBookmarks();
+                loadFolders();
+            }
+        }
+
+        function showAddFolderDialog() {
+            document.getElementById('folderName').value = '';
+            document.getElementById('folderModal').style.display = 'flex';
+        }
+
+        function saveFolder() {
+            const name = document.getElementById('folderName').value.trim();
+            if (!name) {
+                alert('El nombre de la carpeta es obligatorio');
+                return;
+            }
+
+            bookmarkManager.createFolder(name);
+            closeModal('folderModal');
+            loadFolders();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function exportBookmarks() {
+            const html = bookmarkManager.exportBookmarks('html');
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bookmarks.html';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function showImportDialog() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.html,.json';
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const content = await file.text();
+                    const format = file.name.endsWith('.json') ? 'json' : 'html';
+                    const imported = await bookmarkManager.importBookmarks(content, format);
+                    alert(`${imported} favoritos importados`);
+                    loadBookmarks();
+                    loadFolders();
+                }
+            };
+            input.click();
+        }
+
+        // Cerrar modales con Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

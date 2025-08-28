@@ -1,0 +1,84 @@
+name: 🔒 Security Report
+description: Reportar una vulnerabilidad de seguridad (usar solo para problemas no críticos)
+title: "[SECURITY] "
+labels: ["security", "needs-review"]
+assignees: ["security-team"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **IMPORTANTE**: Si has encontrado una vulnerabilidad crítica, NO uses este formulario público.
+        En su lugar, envía un email a security@navegador-team.com para reporte responsable.
+        
+        Este formulario es solo para problemas de seguridad menores o sugerencias de mejora.
+
+  - type: checkboxes
+    id: severity_check
+    attributes:
+      label: Verificación de severidad
+      description: Confirma que este no es un problema crítico
+      options:
+        - label: Este NO es un problema de seguridad crítico que permita acceso no autorizado
+          required: true
+        - label: Este NO permite ejecución de código remoto
+          required: true
+        - label: Este NO expone datos sensibles
+          required: true
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Tipo de problema de seguridad
+      options:
+        - Configuración de seguridad mejorable
+        - Validación de entrada insuficiente
+        - Logging de seguridad
+        - Permisos de archivos
+        - Configuración por defecto insegura
+        - Información sensible en logs
+        - Otro (especificar en descripción)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción del problema
+      description: Describe el problema de seguridad
+      placeholder: "Describe el problema de seguridad..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impacto potencial
+      description: ¿Cuál sería el impacto si este problema fuera explotado?
+      placeholder: "El impacto sería..."
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Pasos para reproducir
+      description: Pasos para demostrar el problema (sin explotar realmente)
+      placeholder: |
+        1. Configurar...
+        2. Navegar a...
+        3. Observar...
+
+  - type: textarea
+    id: mitigation
+    attributes:
+      label: Mitigación sugerida
+      description: ¿Cómo sugieres que se corrija este problema?
+      placeholder: "Sugiero que..."
+
+  - type: input
+    id: contact
+    attributes:
+      label: Información de contacto
+      description: Email para seguimiento (será tratado confidencialmente)
+      placeholder: "tu-email@ejemplo.com"
+    validations:
+      required: true
